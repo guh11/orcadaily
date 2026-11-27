@@ -1,0 +1,100 @@
+@extends('layouts.admin')
+
+@section('title', 'Daftar Pesanan')
+
+@section('content')
+@php
+    $badge = [
+        'pending'    => 'badge-secondary',
+        'processing' => 'badge-warning',
+        'shipping'   => 'badge-info',
+        'completed'  => 'badge-success',
+        'cancelled'  => 'badge-danger',
+    ];
+@endphp
+
+<h1 class="h3 mb-4 text-gray-800">Daftar Pesanan</h1>
+
+@if (session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+@endif
+@if (session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+@endif
+
+{{-- Cari & filter --}}
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <form action="{{ route('admin.orders.index') }}" method="GET" class="form-row">
+            <div class="col-md-5 mb-2">
+                <input type="text" name="q" value="{{ request('q') }}" class="form-control"
+                       placeholder="Cari invoice / nama / No. HP">
+            </div>
+            <div class="col-md-4 mb-2">
+                <select name="status" class="custom-select">
+                    <option value="">Semua status</option>
+                    @foreach (\App\Models\Order::STATUS_LABELS as $value => $label)
+                        <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-3 mb-2">
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-search fa-sm mr-1"></i> Cari
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Tabel --}}
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Semua Pesanan</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th>No. Invoice</th>
+                        <th>Pemesan</th>
+                        <th>No. HP</th>
+                        <th class="text-right">Total</th>
+                        <th>Status</th>
+                        <th>Tanggal</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($orders as $order)
+                    <tr>
+                        <td class="font-weight-bold">{{ $order->invoice_number }}</td>
+                        <td>{{ $order->customer_name }}</td>
+                        <td>{{ $order->customer_phone }}</td>
+                        <td class="text-right">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</td>
+                        <td>
+                            <span class="badge {{ $badge[$order->status] ?? 'badge-secondary' }}">
+                                {{ $order->status_label }}
+                            </span>
+                        </td>
+                        <td>{{ $order->created_at->format('d M Y') }}</td>
+                        <td class="text-center">
+                            <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-sm btn-primary">Detail</a>
+                            <a href="{{ route('admin.orders.nota', $order) }}" target="_blank"
+                               class="btn btn-sm btn-secondary">Nota</a>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Belum ada pesanan.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{{ $orders->links('pagination::bootstrap-4') }}
+@endsection

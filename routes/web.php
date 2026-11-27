@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\OrderManagementController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\User\ProfileController;
@@ -52,3 +54,18 @@ Route::get('/ulasan-promo', function () {
 Route::get('/admin/promo-ulasan', function () {
     return view('admin.promo_ulasan');
 })->name('admin.promo-ulasan');
+
+// Route Halaman Pesanan & Guest Checkout (Yunita)
+Route::get('/checkout', [OrderController::class, 'checkout'])->name('orders.checkout');
+Route::post('/checkout', [OrderController::class, 'store'])->name('orders.store');
+Route::get('/checkout/sukses', [OrderController::class, 'success'])->name('orders.success');
+Route::get('/lacak-pesanan', [OrderController::class, 'track'])->name('orders.track');
+Route::post('/lacak-pesanan/{order}/batal', [OrderController::class, 'cancel'])->name('orders.cancel');
+// Route Admin: Manajemen Pesanan (Yunita)
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/orders', [OrderManagementController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [OrderManagementController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/status', [OrderManagementController::class, 'updateStatus'])->name('orders.status');
+    Route::delete('/orders/{order}', [OrderManagementController::class, 'destroy'])->name('orders.destroy');
+    Route::get('/orders/{order}/nota', [OrderManagementController::class, 'nota'])->name('orders.nota');
+});

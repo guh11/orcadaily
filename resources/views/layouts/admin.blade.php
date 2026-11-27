@@ -52,8 +52,8 @@
                     <span>Produk Frozen Food</span>
                 </a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#">
+                        <li class="nav-item {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('admin.orders.index') }}">
                     <i class="fas fa-fw fa-shopping-cart"></i>
                     <span>Pesanan (Orders)</span>
                 </a>
