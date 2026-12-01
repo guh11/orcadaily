@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProductsController;
 use App\Http\Controllers\User\ProfileController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -52,3 +53,12 @@ Route::get('/ulasan-promo', function () {
 Route::get('/admin/promo-ulasan', function () {
     return view('admin.promo_ulasan');
 })->name('admin.promo-ulasan');
+
+// ===== Katalog & Produk (Rendy) =====
+Route::get('/products', [ProductsController::class, 'index'])->name('products.index');
+Route::get('/products/{id}', [ProductsController::class, 'show'])->name('products.show');
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/products', [ProductsController::class, 'adminIndex'])->name('products.index');
+    Route::resource('products', ProductsController::class)->only(['store', 'update', 'destroy']);
+});
