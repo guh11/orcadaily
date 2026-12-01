@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Products;
+use Illuminate\Http\Request;
+
+class ProductsController extends Controller
+{
+    public function index(Request $request)
+    {
+        $q = $request->input('q');
+
+        $products = Products::query()
+            ->when($q, function ($query, $q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('name', 'LIKE', "%{$q}%")
+                        ->orWhere('category_name', 'LIKE', "%{$q}%")
+                        ->orWhere('description', 'LIKE', "%{$q}%");
+                });
+            })
+            ->latest()
+            ->get();
+
+        return view('products.index', compact('products', 'q'));
+    }
+
+    public function show($id)
+    {
+        $product = Products::findOrFail($id);
+        $relatedProducts = Products::where('id', '!=', $id)->take(4)->get();
+
+        return view('products.show', compact('product', 'relatedProducts'));
+    }
+
+    public function adminIndex()
+    {
+        $products = Products::orderBy('id', 'desc')->get();
+        $categories = $products->pluck('category_name')->filter()->unique()->values();
+
+        return view('admin.products.index', compact('products', 'categories'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'category_name' => 'required|string|max:100',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'weight_gram' => 'nullable|integer|min:0',
+            'description' => 'nullable|string',
+            'image_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
+        ]);
+
+        $imagePath = 'img';
+        if ($request->hasFile('image_file')) {
+            $imagePath = $request->file('image_file')->store('products', 'public');
+        }
+
+        Products::create([
+            'name' => $validated['name'],
+            'category_name' => $validated['category_name'],
+            'price' => $validated['price'],
+            'stock' => $validated['stock'],
+            'weight_gram' => $validated['weight_gram'] ?? 0,
+            'description' => $validated['description'] ?? null,
+            'image' => $imagePath,
+        ]);
+
+        return redirect()->route('admin.products.index')->with('success', 'Produk berhasil ditambahkan.');
+    }
+
+    public function update(Request $request, $id)
+    {
+        $products = Products::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'category_name' => 'required|string|max:100',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'weight_gram' => 'nullable|integer|min:0',
+            'description' => 'nullable|string',
+            'image_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
+        ]);
+
+        $imagePath = $products->image;
+        if ($request->hasFile('image_file')) {
+            $imagePath = $request->file('image_file')->store('products', 'public');
+        }
+
+        $products->update([
+            'name' => $validated['name'],
+            'category_name' => $validated['category_name'],
+            'price' => $validated['price'],
+            'stock' => $validated['stock'],
+            'weight_gram' => $validated['weight_gram'] ?? $products->weight_gram,
+            'description' => $validated['description'] ?? $products->description,
+            'image' => $imagePath,
+        ]);
+
+        return redirect()->route('admin.products.index')->with('success', 'Produk berhasil diperbarui.');
+    }
+
+    public function destroy($id)
+    {
+        $products = Products::findOrFail($id);
+        $products->delete();
+
+        return redirect()->route('admin.products.index')->with('success', 'Produk berhasil dihapus.');
+    }
+}
