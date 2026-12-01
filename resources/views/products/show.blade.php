@@ -13,6 +13,7 @@
     {{-- Path CSS Emporium sesuai folder public/asset --}}
     <link rel="stylesheet" href="{{ asset('asset/css/vendor/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('asset/css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('asset/css/orca-store.css') }}">
   </head>
   <body>
     <a class="skip-link" href="#main">Langsung ke konten</a>
@@ -163,6 +164,7 @@
             </div>
           </div>
         </section>
+        @include('partials.product-reviews', ['product' => $product])
         <!-- Produk Lainnya (Jika $relatedProducts dikirim dari Controller) -->
         @if(!empty($relatedProducts) && $relatedProducts->isNotEmpty())
           <section class="section" aria-labelledby="rel-h">
