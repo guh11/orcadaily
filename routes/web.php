@@ -2,8 +2,14 @@
 
 use App\Http\Controllers\Admin\OrderManagementController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\Admin\PromotionController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProductsController;
+use App\Http\Controllers\PromoController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\User\ProfileController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -45,10 +51,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('users', UserManagementController::class);
 });
 
-// Route Sementara Halaman User: Detail Menu, Promo & Ulasan (Rekan Kelompok)
-Route::get('/ulasan-promo', function () {
-    return view('user.ulasan_promo');
-})->name('user.ulasan-promo');
+// ===== Katalog & Produk (Rendy) =====
+Route::get('/products', [ProductsController::class, 'index'])->name('products.index');
+Route::get('/products/{id}', [ProductsController::class, 'show'])->name('products.show');
 
 // Route Sementara Halaman Admin: Manajemen Voucher Promo & Moderasi Ulasan (Rekan Kelompok)
 Route::get('/admin/promo-ulasan', function () {
@@ -68,4 +73,23 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/orders/{order}/status', [OrderManagementController::class, 'updateStatus'])->name('orders.status');
     Route::delete('/orders/{order}', [OrderManagementController::class, 'destroy'])->name('orders.destroy');
     Route::get('/orders/{order}/nota', [OrderManagementController::class, 'nota'])->name('orders.nota');
+});
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/products', [ProductsController::class, 'adminIndex'])->name('products.index');
+    Route::resource('products', ProductsController::class)->only(['store', 'update', 'destroy']);
+});
+
+// ===== Promo, Voucher & Ulasan (Tiyara) =====
+Route::get('/promo', [PromoController::class, 'index'])->name('promo.index');
+Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])
+    ->middleware('auth')
+    ->name('products.reviews.store');
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('promotions', PromotionController::class)->except('show');
+    Route::resource('vouchers', VoucherController::class)->except('show');
+
+    Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+    Route::patch('/reviews/{review}/featured', [AdminReviewController::class, 'toggleFeatured'])->name('reviews.featured');
+    Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
 });

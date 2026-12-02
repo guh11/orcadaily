@@ -66,6 +66,27 @@
             </li>
 
             <hr class="sidebar-divider">
+            <div class="sidebar-heading">Promo &amp; Ulasan</div>
+
+            <li class="nav-item {{ request()->routeIs('admin.promotions.*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('admin.promotions.index') }}">
+                    <i class="fas fa-fw fa-bolt"></i>
+                    <span>Promo &amp; Flash Sale</span>
+                </a>
+            </li>
+            <li class="nav-item {{ request()->routeIs('admin.vouchers.*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('admin.vouchers.index') }}">
+                    <i class="fas fa-fw fa-ticket-alt"></i>
+                    <span>Kode Voucher</span>
+                </a>
+            </li>
+            <li class="nav-item {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('admin.reviews.index') }}">
+                    <i class="fas fa-fw fa-star"></i>
+                    <span>Moderasi Ulasan</span>
+                </a>
+            </li>
+            <hr class="sidebar-divider">
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('home') }}">
                     <i class="fas fa-fw fa-store"></i>
