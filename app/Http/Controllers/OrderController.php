@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
-use App\Models\Product;
+use App\Models\Products;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -11,7 +11,7 @@ class OrderController extends Controller
 {
     public function checkout()
     {
-        $products = Product::where('is_active', true)
+        $products = Products::where('is_active', true)
             ->where('stock', '>', 0)
             ->orderBy('name')
             ->get();
@@ -45,7 +45,7 @@ class OrderController extends Controller
         try {
             $order = DB::transaction(function () use ($data, $wanted) {
                 // Harga dan stok selalu dibaca dari database, bukan dari form
-                $products = Product::whereIn('id', $wanted->keys())
+                $products = Products::whereIn('id', $wanted->keys())
                     ->where('is_active', true)
                     ->lockForUpdate()
                     ->get()
@@ -159,7 +159,7 @@ class OrderController extends Controller
         DB::transaction(function () use ($order) {
             // Kembalikan stok produk
             foreach ($order->items as $item) {
-                Product::where('id', $item->product_id)->increment('stock', $item->quantity);
+                Products::where('id', $item->product_id)->increment('stock', $item->quantity);
             }
 
             $order->update(['status' => 'cancelled']);

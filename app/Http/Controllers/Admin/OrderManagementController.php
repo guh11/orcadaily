@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Models\Product;
+use App\Models\Products;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -89,7 +89,7 @@ class OrderManagementController extends Controller
     private function restoreStock(Order $order): void
     {
         foreach ($order->items as $item) {
-            Product::where('id', $item->product_id)->increment('stock', $item->quantity);
+            Products::where('id', $item->product_id)->increment('stock', $item->quantity);
         }
     }
 }
