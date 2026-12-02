@@ -1,31 +1,160 @@
 (function () {
   "use strict";
 
-  /* Dropdown generik: akun customer dan menu Promo & Deals */
-  function initDropdown(wrapSelector, buttonSelector) {
-    var wrap = document.querySelector(wrapSelector);
-    var btn = document.querySelector(buttonSelector);
+  var STORAGE_KEY = "orca_daily_cart_v1";
+
+  function formatRupiah(amount) {
+    return "Rp " + Math.round(Number(amount) || 0).toLocaleString("id-ID");
+  }
+
+  function loadCart() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCart(items) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch (e) {}
+  }
+
+  function renderCart() {
+    var items = loadCart();
+    var countEl = document.getElementById("cart-count");
+    var listEl = document.getElementById("cart-items-list");
+    var emptyEl = document.getElementById("cart-empty-state");
+    var subtotalEl = document.getElementById("cart-subtotal");
+
+    var totalQty = items.reduce(function (sum, item) { return sum + (item.qty || 1); }, 0);
+    var subtotal = items.reduce(function (sum, item) { return sum + (item.price || 0) * (item.qty || 1); }, 0);
+
+    if (countEl) countEl.textContent = String(totalQty);
+    if (subtotalEl) subtotalEl.textContent = formatRupiah(subtotal);
+
+    if (!listEl || !emptyEl) return;
+
+    if (!items.length) {
+      listEl.innerHTML = "";
+      emptyEl.classList.remove("hidden");
+      return;
+    }
+
+    emptyEl.classList.add("hidden");
+    listEl.innerHTML = items.map(function (item) {
+      return (
+        '<div class="flex items-center justify-between gap-3 border-b border-outline-variant pb-3">' +
+          '<div class="flex items-center gap-3 min-w-0">' +
+            (item.img ? '<img src="' + item.img + '" alt="" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container-low">' : '') +
+            '<div class="min-w-0">' +
+              '<p class="font-title text-title-md text-on-surface truncate"></p>' +
+              '<p class="font-body text-body-md text-on-surface-variant tabular-nums">' + item.qty + ' x ' + formatRupiah(item.price) + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-2 shrink-0">' +
+            '<span class="font-label text-label-lg text-primary tabular-nums">' + formatRupiah(item.price * item.qty) + '</span>' +
+            '<button type="button" data-cart-remove="' + item.id + '" aria-label="Hapus item" class="text-on-surface-variant hover:text-error p-1">' +
+              '<span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    listEl.querySelectorAll("p.font-title").forEach(function (el, idx) {
+      el.textContent = items[idx].name;
+    });
+  }
+
+  function showToast(message) {
+    var toast = document.getElementById("cart-toast");
+    var text = document.getElementById("cart-toast-text");
+    if (!toast || !text) return;
+    text.textContent = message;
+    toast.classList.remove("hidden");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(function () {
+      toast.classList.add("hidden");
+    }, 2400);
+  }
+
+  function addItem(product, qty) {
+    var items = loadCart();
+    var existing = items.find(function (it) { return String(it.id) === String(product.id); });
+    if (existing) {
+      existing.qty += qty;
+    } else {
+      items.push({
+        id: product.id,
+        name: product.name,
+        price: Number(product.price) || 0,
+        img: product.img || "",
+        qty: qty
+      });
+    }
+    saveCart(items);
+    renderCart();
+    showToast(product.name + " ditambahkan ke keranjang");
+  }
+
+  function initCart() {
+    renderCart();
+
+    document.addEventListener("click", function (e) {
+      var addBtn = e.target.closest("[data-add-to-cart]");
+      if (addBtn) {
+        var qty = 1;
+        if (addBtn.hasAttribute("data-qty-source")) {
+          var qInput = document.querySelector("[data-qty]");
+          if (qInput) qty = Math.max(1, parseInt(qInput.value, 10) || 1);
+        }
+        addItem({
+          id: addBtn.getAttribute("data-id"),
+          name: addBtn.getAttribute("data-name"),
+          price: addBtn.getAttribute("data-price"),
+          img: addBtn.getAttribute("data-img")
+        }, qty);
+        return;
+      }
+
+      var remBtn = e.target.closest("[data-cart-remove]");
+      if (remBtn) {
+        var id = remBtn.getAttribute("data-cart-remove");
+        var next = loadCart().filter(function (it) { return String(it.id) !== String(id); });
+        saveCart(next);
+        renderCart();
+      }
+    });
+  }
+
+  function initDropdown(wrapId, btnId) {
+    var wrap = document.getElementById(wrapId);
+    var btn = document.getElementById(btnId);
     if (!wrap || !btn) return;
 
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
-      var open = wrap.classList.toggle("is-open");
+      var menu = document.getElementById(btn.getAttribute("aria-controls"));
+      if (!menu) return;
+      var open = menu.classList.toggle("hidden") === false;
       btn.setAttribute("aria-expanded", open ? "true" : "false");
     });
 
     document.addEventListener("click", function (e) {
       if (!wrap.contains(e.target)) {
-        wrap.classList.remove("is-open");
+        var menu = document.getElementById(btn.getAttribute("aria-controls"));
+        if (menu) menu.classList.add("hidden");
         btn.setAttribute("aria-expanded", "false");
       }
     });
   }
 
-  /* Countdown flash sale (JAM : MENIT : DETIK) */
   function initCountdowns() {
     var roots = document.querySelectorAll("[data-promo-countdown]");
     if (!roots.length) return;
-
     var pad = function (n) { return String(n).padStart(2, "0"); };
 
     function tick() {
@@ -33,9 +162,20 @@
         var offset = Number(root.getAttribute("data-now")) - root.loadedAt;
         var left = Math.max(0, Math.floor((Number(root.getAttribute("data-end")) - (Date.now() + offset)) / 1000));
 
-        root.querySelector('[data-cd="hours"]').textContent = pad(Math.floor(left / 3600));
-        root.querySelector('[data-cd="minutes"]').textContent = pad(Math.floor((left % 3600) / 60));
-        root.querySelector('[data-cd="seconds"]').textContent = pad(left % 60);
+        var daysEl = root.querySelector('[data-cd="days"]');
+        var hoursEl = root.querySelector('[data-cd="hours"]');
+        var minsEl = root.querySelector('[data-cd="minutes"]');
+        var secsEl = root.querySelector('[data-cd="seconds"]');
+
+        if (daysEl) {
+          daysEl.textContent = pad(Math.floor(left / 86400));
+          hoursEl.textContent = pad(Math.floor((left % 86400) / 3600));
+        } else if (hoursEl) {
+          hoursEl.textContent = pad(Math.floor(left / 3600));
+        }
+
+        if (minsEl) minsEl.textContent = pad(Math.floor((left % 3600) / 60));
+        if (secsEl) secsEl.textContent = pad(left % 60);
 
         if (left === 0 && !root.classList.contains("is-ended")) {
           root.classList.add("is-ended");
@@ -43,7 +183,8 @@
           if (scope) {
             scope.querySelectorAll("[data-add-to-cart]").forEach(function (btn) {
               btn.disabled = true;
-              btn.textContent = "Promo berakhir";
+              btn.classList.add("opacity-60", "cursor-not-allowed");
+              btn.textContent = "Promo Berakhir";
             });
           }
         }
@@ -55,7 +196,6 @@
     setInterval(tick, 1000);
   }
 
-  /* Salin kode voucher */
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
       return navigator.clipboard.writeText(text);
@@ -77,31 +217,47 @@
 
   function initVoucherCopy() {
     document.querySelectorAll("[data-copy-voucher]").forEach(function (btn) {
-      var label = btn.querySelector("[data-copy-label]");
-      var icon = btn.querySelector("[data-copy-icon]");
+      var label = btn.querySelector("[data-copy-label]") || btn;
       var timer;
 
       btn.addEventListener("click", function () {
-        copyText(btn.getAttribute("data-copy-voucher")).then(function () {
-          btn.classList.add("is-copied");
+        var code = btn.getAttribute("data-copy-voucher");
+        copyText(code).then(function () {
           label.textContent = "\u2713 Tersalin";
-          if (icon) icon.className = "bi bi-check2";
+          btn.classList.remove("bg-primary", "text-on-primary", "hover:bg-primary-dark");
+          btn.classList.add("bg-lime-fresh", "text-on-lime-fresh");
 
           clearTimeout(timer);
           timer = setTimeout(function () {
-            btn.classList.remove("is-copied");
             label.textContent = "Salin Kode";
-            if (icon) icon.className = "bi bi-clipboard";
+            btn.classList.remove("bg-lime-fresh", "text-on-lime-fresh");
+            btn.classList.add("bg-primary", "text-on-primary", "hover:bg-primary-dark");
           }, 2200);
         });
       });
     });
   }
 
+  function initStepper() {
+    document.querySelectorAll("[data-stepper]").forEach(function (wrap) {
+      var input = wrap.querySelector("[data-qty]");
+      if (!input) return;
+
+      wrap.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-step]");
+        if (!btn) return;
+        var delta = parseInt(btn.getAttribute("data-step"), 10) || 0;
+        var val = Math.max(1, (parseInt(input.value, 10) || 1) + delta);
+        input.value = String(val);
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
-    initDropdown("#orcaAccountWrap", "#orcaAccountBtn");
-    initDropdown("#promoNavWrap", "#promoNavBtn");
+    initCart();
+    initDropdown("orcaAccountWrap", "orcaAccountBtn");
     initCountdowns();
     initVoucherCopy();
+    initStepper();
   });
 })();

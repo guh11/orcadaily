@@ -6,10 +6,117 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>@yield('title', 'Admin Panel') — Orca Daily</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('asset/img/LOGO ORCA DAILY.jpg') }}">
 
     <link href="{{ asset('sb-admin/vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet" type="text/css">
-    <link href="https://fonts.googleapis.com/css?family=Nunito:200,300,400,600,700,800,900" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="{{ asset('sb-admin/css/sb-admin-2.min.css') }}" rel="stylesheet">
+    <style>
+        :root {
+            --orca-emerald: #0F5132;
+            --orca-emerald-dark: #0B3B24;
+            --orca-lime: #B8F26B;
+            --orca-mint: #E8F5EE;
+            --orca-surface: #F4FBF8;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--orca-surface);
+            color: #1F2937;
+        }
+        h1, h2, h3, .h3, .sidebar-brand-text {
+            font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+        }
+        .sidebar.orca-sidebar {
+            background: linear-gradient(180deg, var(--orca-emerald) 0%, var(--orca-emerald-dark) 100%);
+        }
+        @media (min-width: 768px) {
+            .sidebar.orca-sidebar:not(.toggled) {
+                width: 265px !important;
+                min-width: 265px !important;
+            }
+        }
+        .orca-sidebar .sidebar-brand {
+            padding: 1.15rem 1rem;
+            height: auto;
+        }
+        .orca-sidebar .sidebar-heading {
+            color: #CFEFE0;
+            font-size: 0.7rem;
+            letter-spacing: 0.06em;
+            padding: 0 1rem;
+            margin-top: 0.25rem;
+        }
+        .orca-sidebar .nav-item .nav-link {
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            margin: 0 12px 4px;
+            padding: 10px 16px;
+            font-size: 0.875rem;
+            white-space: nowrap;
+            width: auto !important;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .orca-sidebar .nav-item .nav-link i {
+            width: 20px;
+            text-align: center;
+            margin-right: 10px;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        .orca-sidebar .nav-item .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+        .orca-sidebar .nav-item.active .nav-link {
+            background-color: #B8F16E;
+            color: #0B3822;
+            font-weight: 600;
+            border-radius: 12px;
+        }
+        .orca-sidebar .nav-item.active .nav-link i {
+            color: #0B3822;
+        }
+        .orca-sidebar hr.sidebar-divider {
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        #content-wrapper {
+            background-color: var(--orca-surface);
+        }
+        .btn-primary {
+            background-color: var(--orca-emerald);
+            border-color: var(--orca-emerald);
+        }
+        .btn-primary:hover, .btn-primary:focus {
+            background-color: var(--orca-emerald-dark);
+            border-color: var(--orca-emerald-dark);
+        }
+        .text-primary {
+            color: var(--orca-emerald) !important;
+        }
+        .border-left-primary {
+            border-left-color: var(--orca-emerald) !important;
+        }
+        .card {
+            border: 1px solid #E5E7EB;
+            border-radius: 0.85rem;
+        }
+        .card-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #E5E7EB;
+            border-top-left-radius: 0.85rem !important;
+            border-top-right-radius: 0.85rem !important;
+        }
+        .page-item.active .page-link {
+            background-color: var(--orca-emerald);
+            border-color: var(--orca-emerald);
+        }
+        .page-link {
+            color: var(--orca-emerald);
+        }
+    </style>
     @stack('styles')
 </head>
 
@@ -17,21 +124,22 @@
     <div id="wrapper">
 
         <!-- Sidebar -->
-        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
-            <a class="sidebar-brand d-flex align-items-center justify-content-center"
-                href="{{ route('admin.dashboard') }}">
-                <div class="sidebar-brand-icon rotate-n-15">
-                    <i class="fas fa-fish"></i>
+        <ul class="navbar-nav orca-sidebar sidebar sidebar-dark accordion" id="accordionSidebar">
+            <a class="sidebar-brand d-flex align-items-center justify-content-start" href="{{ route('admin.dashboard') }}">
+                <img src="{{ asset('asset/img/LOGO ORCA DAILY.jpg') }}" alt="Logo Orca Daily"
+                    style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex-shrink: 0;">
+                <div class="sidebar-brand-text mx-2 text-left">
+                    Orca Daily
+                    <small class="d-block font-weight-normal" style="font-size: 0.68rem; color: #CFEFE0;">Panel Admin UMKM</small>
                 </div>
-                <div class="sidebar-brand-text mx-3">Orca Daily</div>
             </a>
 
-            <hr class="sidebar-divider my-0">
+            <hr class="sidebar-divider my-1">
 
             <li class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('admin.dashboard') }}">
                     <i class="fas fa-fw fa-tachometer-alt"></i>
-                    <span>Dashboard</span>
+                    <span>Dashboard Overview</span>
                 </a>
             </li>
 
@@ -45,28 +153,31 @@
                 </a>
             </li>
 
-            <!-- Slot Menu untuk Anggota Kelompok Lain -->
-            <li class="nav-item">
-                <a class="nav-link" href="#">
+            <li class="nav-item {{ request()->routeIs('admin.products.*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('admin.products.index') }}">
                     <i class="fas fa-fw fa-box"></i>
-                    <span>Produk Frozen Food</span>
+                    <span>Kategori &amp; Produk</span>
                 </a>
             </li>
+
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading">Transaksi</div>
+
             <li class="nav-item">
                 <a class="nav-link" href="#">
                     <i class="fas fa-fw fa-shopping-cart"></i>
-                    <span>Pesanan (Orders)</span>
+                    <span>Pesanan &amp; Invoice</span>
                 </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link" href="#">
                     <i class="fas fa-fw fa-credit-card"></i>
-                    <span>Pembayaran</span>
+                    <span>Konfirmasi Pembayaran</span>
                 </a>
             </li>
 
             <hr class="sidebar-divider">
-            <div class="sidebar-heading">Promo &amp; Ulasan</div>
+            <div class="sidebar-heading">Promosi &amp; Ulasan</div>
 
             <li class="nav-item {{ request()->routeIs('admin.promotions.*') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('admin.promotions.index') }}">
@@ -86,6 +197,7 @@
                     <span>Moderasi Ulasan</span>
                 </a>
             </li>
+
             <hr class="sidebar-divider">
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('home') }}">
@@ -104,17 +216,26 @@
             <div id="content">
 
                 <!-- Topbar -->
-                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
-                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top border-bottom">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3 text-primary">
                         <i class="fa fa-bars"></i>
                     </button>
 
+                    <span class="d-none d-sm-inline-block font-weight-bold text-gray-700 small">
+                        Operasional Harian Orca Daily Batam
+                    </span>
+
                     <ul class="navbar-nav ml-auto">
+                        <li class="nav-item d-flex align-items-center mr-2">
+                            <a href="{{ route('promo.index') }}" class="btn btn-sm btn-outline-success rounded-pill px-3" target="_blank">
+                                <i class="fas fa-bolt fa-sm mr-1"></i> Halaman Promo
+                            </a>
+                        </li>
                         <div class="topbar-divider d-none d-sm-block"></div>
                         <li class="nav-item dropdown no-arrow">
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <span class="mr-2 d-none d-lg-inline text-gray-600 small font-weight-bold">
+                                <span class="mr-2 d-none d-lg-inline text-gray-700 small font-weight-bold">
                                     {{ auth()->user()->name }} (Admin)
                                 </span>
                                 <img class="img-profile rounded-circle"
@@ -141,7 +262,7 @@
 
             </div>
 
-            <footer class="sticky-footer bg-white">
+            <footer class="sticky-footer bg-white border-top">
                 <div class="container my-auto">
                     <div class="copyright text-center my-auto">
                         <span>Copyright &copy; UMKM Orca Daily Batam {{ date('Y') }}</span>

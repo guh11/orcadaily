@@ -1,178 +1,190 @@
-@extends('layouts.customer')
+@extends('layouts.app')
 
-@section('title', 'Promo & Deals')
-@section('description', 'Flash sale, deal of the day, promo spesial, dan kode voucher aktif Orca Daily.')
+@section('title', 'Promo & Voucher')
+@section('description', 'Flash sale, deal of the day, promo spesial, dan kode voucher aktif Orca Daily Batam.')
 
 @section('content')
   @php
-    $rupiah = fn ($amount) => 'Rp ' . number_format($amount, 0, ',', '.');
-    $starRate = fn ($average) => min(round($average * 20), 100) . '%';
+    $rupiah = fn ($amount) => 'Rp ' . number_format((float) $amount, 0, ',', '.');
   @endphp
 
-  <section class="promo-hero">
-    <div class="container">
-      <span class="promo-hero__tag"><i class="bi bi-tag-fill" aria-hidden="true"></i> Penawaran Terbatas Orca Daily</span>
-      <h1>Promo &amp; Penawaran Spesial Hari Ini</h1>
-      <p>Lauk siap masak dan frozen food favorit dengan harga terbaik, paket hemat keluarga, serta voucher diskon aktif yang siap dipakai saat checkout.</p>
-    </div>
-  </section>
-
-  <nav class="promo-anchors" aria-label="Navigasi bagian promo">
-    <div class="container">
-      <ul class="promo-anchors__list">
-        <li><a class="promo-pill" href="#flash-sale"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>Flash Sale</a></li>
-        <li><a class="promo-pill" href="#deal-of-the-day"><i class="bi bi-fire" aria-hidden="true"></i>Deal of the Day</a></li>
-        <li><a class="promo-pill" href="#promo-spesial"><i class="bi bi-tag-fill" aria-hidden="true"></i>Promo Spesial</a></li>
-        <li><a class="promo-pill" href="#kode-voucher"><i class="bi bi-ticket-perforated-fill" aria-hidden="true"></i>Kode Voucher</a></li>
-      </ul>
-    </div>
-  </nav>
-
-  <div class="promo-section--flush">
-    @include('partials.flash-sale-exclusive', ['showEmpty' => true])
-  </div>
-
-  <section class="promo-section promo-section--tint" id="deal-of-the-day" aria-labelledby="deal-title">
-    <div class="container">
-      <div class="promo-head">
-        <div class="promo-head__row">
-          <span class="promo-head__icon"><i class="bi bi-fire" aria-hidden="true"></i></span>
-          <h2 id="deal-title">Deal of the Day</h2>
+  <main class="flex-1 -mt-16">
+    <!-- Page Header + Section Pills -->
+    <section class="bg-primary-dark text-on-primary-dark pt-28 pb-gutter-lg border-b border-on-primary-dark/15">
+      <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+        <div>
+          <span class="font-label text-label-md text-lime-fresh uppercase tracking-wider">Penawaran Terbatas</span>
+          <h1 class="font-display hero-d2c-display text-on-primary-dark mt-1">Promo Spesial &amp; Voucher</h1>
         </div>
-        <p>Penawaran eksklusif yang hanya berlaku hari ini.</p>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <a href="#flash-sale" class="inline-flex items-center gap-gutter-xs bg-promo-accent text-on-promo-accent px-gutter-md py-gutter-sm rounded-full font-label text-label-md">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">bolt</span>
+            <span>Flash Sale</span>
+          </a>
+          <a href="#deal-of-the-day" class="inline-flex items-center gap-gutter-xs bg-surface-container-lowest/10 border border-on-primary-dark/25 text-on-primary-dark hover:bg-surface-container-lowest/20 px-gutter-md py-gutter-sm rounded-full font-label text-label-md">
+            <span class="material-symbols-outlined text-label-lg text-lime-fresh" aria-hidden="true">local_fire_department</span>
+            <span>Deal of the Day</span>
+          </a>
+          <a href="#promo-spesial" class="inline-flex items-center gap-gutter-xs bg-surface-container-lowest/10 border border-on-primary-dark/25 text-on-primary-dark hover:bg-surface-container-lowest/20 px-gutter-md py-gutter-sm rounded-full font-label text-label-md">
+            <span class="material-symbols-outlined text-label-lg text-frost-mint" aria-hidden="true">sell</span>
+            <span>Promo Spesial</span>
+          </a>
+          <a href="#kode-voucher" class="inline-flex items-center gap-gutter-xs bg-surface-container-lowest/10 border border-on-primary-dark/25 text-on-primary-dark hover:bg-surface-container-lowest/20 px-gutter-md py-gutter-sm rounded-full font-label text-label-md">
+            <span class="material-symbols-outlined text-label-lg text-frost-mint" aria-hidden="true">confirmation_number</span>
+            <span>Kode Voucher</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Blok Flash Sale Eksklusif -->
+    @include('partials.flash-sale-exclusive', ['showEmpty' => true])
+
+    <!-- Deal of the Day -->
+    <section id="deal-of-the-day" class="max-w-7xl mx-auto px-gutter-lg py-gutter-xl scroll-mt-24">
+      <div class="mb-gutter-lg">
+        <span class="font-label text-label-md text-primary uppercase tracking-wider">Penawaran Harian</span>
+        <h2 class="font-headline text-headline-lg text-on-surface">Deal of the Day</h2>
       </div>
 
       @if ($deals->isEmpty())
-        <p class="promo-empty">Belum ada deal hari ini. Cek lagi besok ya.</p>
+        <div class="bg-surface-container-lowest border border-dashed border-primary/30 rounded-xl p-8 text-center text-on-surface-variant">
+          Belum ada deal hari ini. Cek lagi besok ya.
+        </div>
       @else
-        <div class="row g-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
           @foreach ($deals as $deal)
-            <div class="col-lg-6">
-              <article class="deal-card">
-                <div class="deal-card__media">
-                  <img src="{{ $deal->product->image_url }}" alt="{{ $deal->product->name }}" loading="lazy">
-                  <span class="promo-tag">Deal Hari Ini</span>
+            <article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg shadow-sm grid grid-cols-1 sm:grid-cols-12 gap-gutter-lg items-center h-full">
+              <div class="sm:col-span-5 relative">
+                <a href="{{ route('products.show', $deal->product->id) }}" class="block">
+                  <img src="{{ $deal->product->image_url }}" alt="{{ $deal->product->name }}" class="w-full aspect-square object-cover rounded-lg">
+                </a>
+                <span class="absolute top-gutter-sm left-gutter-sm bg-promo-accent text-on-promo-accent px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm">
+                  Hemat {{ $deal->discount_percent }}%
+                </span>
+              </div>
+              <div class="sm:col-span-7 flex flex-col gap-gutter-sm h-full">
+                <span class="font-label text-label-sm bg-frost-mint text-on-frost-mint px-gutter-sm py-gutter-xs rounded-full w-fit">Deal Hari Ini</span>
+                <h3 class="font-headline text-headline-md text-on-surface">
+                  <a href="{{ route('products.show', $deal->product->id) }}" class="hover:text-primary">{{ $deal->product->name }}</a>
+                </h3>
+                <p class="font-body text-body-md text-on-surface-variant flex-1">
+                  {{ \Illuminate\Support\Str::limit($deal->product->description ?? $deal->title, 110) }}
+                </p>
+                <div class="flex items-baseline gap-gutter-sm">
+                  <span class="font-headline text-headline-md text-primary tabular-nums">{{ $rupiah($deal->promo_price) }}</span>
+                  <span class="font-body text-body-md text-on-surface-variant line-through tabular-nums">{{ $rupiah($deal->original_price) }}</span>
                 </div>
-                <div class="deal-card__body">
-                  <div>
-                    <h3 class="deal-card__title"><a href="{{ route('products.show', $deal->product->id) }}">{{ $deal->product->name }}</a></h3>
-                    <p class="deal-card__desc">{{ \Illuminate\Support\Str::limit($deal->product->description ?? $deal->title, 110) }}</p>
-                    <div class="d-flex align-items-baseline flex-wrap gap-2">
-                      <span class="promo-price">{{ $rupiah($deal->promo_price) }}</span>
-                      <span class="price-was ms-0">{{ $rupiah($deal->original_price) }}</span>
-                    </div>
-                    <ul class="deal-card__perks">
-                      <li>Hemat {{ $deal->discount_percent }}%</li>
-                      <li>Berlaku hingga {{ $deal->end_date->locale('id')->translatedFormat('d M Y, H:i') }} WIB</li>
-                      <li>Stok tersisa {{ $deal->remaining_stock }} pcs</li>
-                    </ul>
-                  </div>
-                  <button type="button" class="btn-emp btn-emp--primary btn-emp--block"
-                    data-add-to-cart data-id="promo-{{ $deal->id }}" data-name="{{ $deal->product->name }}"
-                    data-price="{{ $deal->promo_price }}" data-img="{{ $deal->product->image_url }}">Ambil Penawaran</button>
-                </div>
-              </article>
-            </div>
+                <span class="font-label text-label-sm text-on-surface-variant">
+                  Berlaku hingga {{ $deal->end_date->locale('id')->translatedFormat('d M Y, H:i') }} WIB &bull; Sisa {{ $deal->remaining_stock }} pcs
+                </span>
+                <button type="button"
+                  data-add-to-cart data-id="promo-{{ $deal->id }}" data-name="{{ $deal->product->name }}"
+                  data-price="{{ $deal->promo_price }}" data-img="{{ $deal->product->image_url }}"
+                  class="bg-primary text-on-primary hover:bg-primary-dark rounded-full px-gutter-lg py-gutter-sm min-h-11 font-label text-label-lg w-full transition-colors">
+                  + Keranjang Deal
+                </button>
+              </div>
+            </article>
           @endforeach
         </div>
       @endif
-    </div>
-  </section>
+    </section>
 
-  <section class="promo-section" id="promo-spesial" aria-labelledby="spesial-title">
-    <div class="container">
-      <div class="promo-head">
-        <div class="promo-head__row">
-          <span class="promo-head__icon"><i class="bi bi-tag-fill" aria-hidden="true"></i></span>
-          <h2 id="spesial-title">Promo Spesial Minggu Ini</h2>
-        </div>
-        <p>Pilihan lauk dan sambal dengan harga lebih hemat.</p>
+    <!-- Promo Spesial -->
+    <section id="promo-spesial" class="max-w-7xl mx-auto px-gutter-lg pb-gutter-xl scroll-mt-24">
+      <div class="mb-gutter-lg">
+        <span class="font-label text-label-md text-primary uppercase tracking-wider">Pilihan Hemat</span>
+        <h2 class="font-headline text-headline-lg text-on-surface">Promo Spesial Minggu Ini</h2>
       </div>
 
       @if ($specials->isEmpty())
-        <p class="promo-empty">Belum ada promo spesial yang aktif.</p>
+        <div class="bg-surface-container-lowest border border-dashed border-primary/30 rounded-xl p-8 text-center text-on-surface-variant">
+          Belum ada promo spesial yang aktif saat ini.
+        </div>
       @else
-        <div class="row g-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
           @foreach ($specials as $promo)
-            <div class="col-sm-6 col-lg-4">
-              <article class="promo-card">
-                <div class="promo-card__media">
-                  <a href="{{ route('products.show', $promo->product->id) }}">
-                    <img src="{{ $promo->product->image_url }}" alt="{{ $promo->product->name }}" loading="lazy">
+            <article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:shadow-md flex flex-col">
+              <div class="aspect-square overflow-hidden bg-surface-container-low relative">
+                <a href="{{ route('products.show', $promo->product->id) }}" class="block w-full h-full">
+                  <img src="{{ $promo->product->image_url }}" alt="{{ $promo->product->name }}" loading="lazy" class="w-full h-full object-cover">
+                </a>
+                <span class="absolute top-3 left-3 bg-primary text-on-primary px-3 py-1 rounded-full font-label text-label-sm">
+                  Hemat {{ $promo->discount_percent }}%
+                </span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-2 flex-1">
+                <span class="font-label text-label-sm text-primary uppercase">{{ $promo->product->category_name }}</span>
+                <h3 class="font-title text-title-md text-on-surface">
+                  <a href="{{ route('products.show', $promo->product->id) }}" class="hover:text-primary">{{ $promo->product->name }}</a>
+                </h3>
+                <div class="flex items-baseline gap-2">
+                  <span class="font-headline text-title-lg text-primary tabular-nums">{{ $rupiah($promo->promo_price) }}</span>
+                  <span class="font-body text-body-md text-on-surface-variant line-through tabular-nums">{{ $rupiah($promo->original_price) }}</span>
+                </div>
+                <div class="mt-auto pt-3 grid grid-cols-2 gap-2">
+                  <a href="{{ route('products.show', $promo->product->id) }}"
+                    class="inline-flex items-center justify-center border border-outline-variant hover:border-primary rounded-full py-2 font-label text-label-md text-on-surface">
+                    Detail
                   </a>
-                  <span class="promo-tag promo-tag--dark">Hemat {{ $promo->discount_percent }}%</span>
-                </div>
-                <div class="promo-card__body">
-                  <span class="promo-card__cat">{{ $promo->product->category_name }}</span>
-                  <h3 class="promo-card__title"><a href="{{ route('products.show', $promo->product->id) }}">{{ $promo->product->name }}</a></h3>
-                  <div class="promo-card__rate">
-                    @if ($promo->reviews_count)
-                      <span class="stars" style="--rate: {{ $starRate($promo->reviews_avg_rating) }}" aria-hidden="true"></span>
-                      <span>{{ number_format($promo->reviews_avg_rating, 1) }} ({{ $promo->reviews_count }})</span>
-                    @else
-                      <span>Belum ada ulasan</span>
-                    @endif
-                  </div>
-                  <div class="d-flex align-items-baseline flex-wrap gap-2">
-                    <span class="promo-price">{{ $rupiah($promo->promo_price) }}</span>
-                    <span class="price-was ms-0">{{ $rupiah($promo->original_price) }}</span>
-                  </div>
-                </div>
-                <div class="promo-card__actions">
-                  <a href="{{ route('products.show', $promo->product->id) }}" class="btn-emp btn-emp--ghost">Lihat Detail</a>
-                  <button type="button" class="btn-emp btn-emp--primary"
+                  <button type="button"
                     data-add-to-cart data-id="promo-{{ $promo->id }}" data-name="{{ $promo->product->name }}"
-                    data-price="{{ $promo->promo_price }}" data-img="{{ $promo->product->image_url }}">+ Keranjang</button>
+                    data-price="{{ $promo->promo_price }}" data-img="{{ $promo->product->image_url }}"
+                    class="bg-primary text-on-primary hover:bg-primary-dark rounded-full py-2 font-label text-label-md">
+                    + Keranjang
+                  </button>
                 </div>
-              </article>
-            </div>
+              </div>
+            </article>
           @endforeach
         </div>
       @endif
-    </div>
-  </section>
+    </section>
 
-  <section class="promo-section promo-section--tint" id="kode-voucher" aria-labelledby="voucher-title">
-    <div class="container">
-      <div class="promo-head">
-        <div class="promo-head__row">
-          <span class="promo-head__icon"><i class="bi bi-ticket-perforated-fill" aria-hidden="true"></i></span>
-          <h2 id="voucher-title">Daftar Kode Voucher Aktif</h2>
-        </div>
-        <p>Salin kode voucher dan gunakan saat checkout.</p>
+    <!-- Daftar Kode Voucher Aktif (Ticket Coupons) -->
+    <section id="kode-voucher" class="max-w-7xl mx-auto px-gutter-lg pb-section scroll-mt-24">
+      <div class="mb-gutter-lg">
+        <span class="font-label text-label-md text-primary uppercase tracking-wider">Kupon Diskon</span>
+        <h2 class="font-headline text-headline-lg text-on-surface">Daftar Kode Voucher Aktif</h2>
       </div>
 
       @if ($vouchers->isEmpty())
-        <p class="promo-empty">Belum ada voucher aktif saat ini.</p>
+        <div class="bg-surface-container-lowest border border-dashed border-primary/30 rounded-xl p-8 text-center text-on-surface-variant">
+          Belum ada voucher aktif saat ini.
+        </div>
       @else
-        <div class="row g-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
           @foreach ($vouchers as $voucher)
-            <div class="col-md-6 col-lg-4">
-              <article class="ticket">
-                <div class="ticket__inner">
-                  <div>
-                    <span class="ticket__kicker">{{ $voucher->discount_type === 'percentage' ? 'Voucher Belanja' : 'Potongan Langsung' }}</span>
-                    <h3 class="ticket__title">{{ $voucher->label }}</h3>
-                    <p class="ticket__desc">{{ $voucher->description }}</p>
-                    <p class="ticket__meta">
-                      @if ($voucher->min_purchase > 0)Min. belanja {{ $rupiah($voucher->min_purchase) }} • @endif
-                      @if ($voucher->max_discount)Maks. potongan {{ $rupiah($voucher->max_discount) }} • @endif
-                      Berlaku s/d {{ $voucher->valid_until->locale('id')->translatedFormat('d M Y') }} • Sisa {{ $voucher->remaining_quota }} kuota
-                    </p>
-                  </div>
-                  <div class="ticket__foot">
-                    <code class="ticket__code">{{ $voucher->code }}</code>
-                    <button type="button" class="ticket__copy" data-copy-voucher="{{ $voucher->code }}">
-                      <i class="bi bi-clipboard" data-copy-icon aria-hidden="true"></i>
-                      <span data-copy-label>Salin Kode</span>
-                    </button>
-                  </div>
-                </div>
-              </article>
-            </div>
+            <article class="relative bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md border-2 border-dashed border-primary/30">
+              <div class="hidden sm:block absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-surface border-r border-primary/30" aria-hidden="true"></div>
+              <div class="hidden sm:block absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-surface border-l border-primary/30" aria-hidden="true"></div>
+
+              <span class="font-label text-label-sm bg-frost-mint text-on-frost-mint px-gutter-sm py-gutter-xs rounded-full w-fit">
+                {{ $voucher->discount_type === 'percentage' ? 'Voucher Belanja' : 'Potongan Langsung' }}
+              </span>
+
+              <div>
+                <h3 class="font-display text-headline-md text-primary tabular-nums">{{ $voucher->label }}</h3>
+                <p class="font-body text-body-md text-on-surface-variant mt-gutter-xs">{{ $voucher->description }}</p>
+                <p class="font-label text-label-sm text-on-surface-variant mt-gutter-xs">
+                  @if ($voucher->min_purchase > 0)Min. belanja {{ $rupiah($voucher->min_purchase) }} &bull; @endif
+                  @if ($voucher->max_discount)Maks. {{ $rupiah($voucher->max_discount) }} &bull; @endif
+                  Berlaku s/d {{ $voucher->valid_until->locale('id')->translatedFormat('d M Y') }} &bull; Sisa {{ $voucher->remaining_quota }} kuota
+                </p>
+              </div>
+
+              <div class="mt-auto flex items-center justify-between gap-gutter-sm bg-surface-container-low rounded-lg p-gutter-sm border border-outline-variant">
+                <span class="font-mono text-mono-md text-primary select-all break-all">{{ $voucher->code }}</span>
+                <button type="button" data-copy-voucher="{{ $voucher->code }}"
+                  class="bg-primary text-on-primary hover:bg-primary-dark rounded-full px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change shrink-0">
+                  <span data-copy-label>Salin Kode</span>
+                </button>
+              </div>
+            </article>
           @endforeach
         </div>
       @endif
-    </div>
-  </section>
+    </section>
+  </main>
 @endsection

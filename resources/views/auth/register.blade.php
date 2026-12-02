@@ -1,88 +1,143 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Akun — Orca Daily</title>
-    <link rel="stylesheet" href="{{ asset('assets/css/vendor/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Akun — Orca Daily</title>
+  <meta name="theme-color" content="#0F5132">
+  <link rel="icon" type="image/jpeg" href="{{ asset('asset/img/LOGO ORCA DAILY.jpg') }}">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#0F5132',
+            'on-primary': '#FFFFFF',
+            'primary-dark': '#0B3B24',
+            'on-primary-dark': '#FFFFFF',
+            'frost-mint': '#CFEFE0',
+            'lime-fresh': '#B8F26B',
+            'on-lime-fresh': '#0B3B24',
+            'surface-container-lowest': '#FFFFFF',
+            'surface-container-low': '#E8F5EE',
+            'on-surface': '#1F2937',
+            'on-surface-variant': '#4B5563',
+            'outline-variant': '#E5E7EB',
+            'error': '#BA1A1A',
+            'promo-container': '#FFEDEA',
+            'on-promo-container': '#8E1408',
+          },
+          fontFamily: {
+            'display': ['"Bricolage Grotesque"', 'sans-serif'],
+            'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+            'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="{{ asset('asset/css/orca-store.css') }}">
 </head>
-<body class="bg-light py-5">
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased">
+  <main class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+    @include('auth._visual')
 
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow-sm border-0 rounded-4">
-                <div class="card-body p-4 p-md-5">
-                    <div class="text-center mb-4">
-                        <h3 class="fw-bold mb-1">Buat Akun Baru</h3>
-                        <p class="text-muted small">Daftar sebagai pelanggan Orca Daily Frozen Food</p>
-                    </div>
+    <section class="lg:col-span-6 bg-surface-container-lowest px-gutter-lg py-gutter-xl sm:p-gutter-xl flex flex-col items-center justify-center min-h-screen">
+      <div class="w-full max-w-[440px] flex flex-col gap-gutter-md">
+        <a href="{{ route('home') }}" class="flex lg:hidden items-center gap-gutter-sm w-fit">
+          <img src="{{ asset('asset/img/LOGO ORCA DAILY.jpg') }}" alt="Logo Orca Daily"
+            style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex-shrink: 0;">
+          <span class="font-headline text-lg text-primary">Orca Daily</span>
+        </a>
 
-                    @if ($errors->any())
-                        <div class="alert alert-danger">
-                            <ul class="mb-0 ps-3 small">
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    <form action="{{ route('register') }}" method="POST">
-                        @csrf
-                        <div class="mb-3">
-                            <label for="name" class="form-label fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
-                            <input type="text" name="name" id="name" class="form-control"
-                                   value="{{ old('name') }}" placeholder="Nama lengkap Anda" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="email" class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
-                            <input type="email" name="email" id="email" class="form-control"
-                                   value="{{ old('email') }}" placeholder="nama@email.com" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="phone_number" class="form-label fw-semibold">Nomor HP / WhatsApp</label>
-                            <input type="text" name="phone_number" id="phone_number" class="form-control"
-                                   value="{{ old('phone_number') }}" placeholder="0812xxxxxxxx">
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="address" class="form-label fw-semibold">Alamat Pengiriman</label>
-                            <textarea name="address" id="address" rows="2" class="form-control"
-                                      placeholder="Alamat lengkap di Batam...">{{ old('address') }}</textarea>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="password" class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
-                                <input type="password" name="password" id="password" class="form-control"
-                                       placeholder="Minimal 8 karakter" required>
-                            </div>
-                            <div class="col-md-6 mb-4">
-                                <label for="password_confirmation" class="form-label fw-semibold">Konfirmasi Password <span class="text-danger">*</span></label>
-                                <input type="password" name="password_confirmation" id="password_confirmation" class="form-control"
-                                       placeholder="Ulangi password" required>
-                            </div>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Daftar Sekarang</button>
-                    </form>
-
-                    <div class="text-center mt-4">
-                        <p class="small text-muted mb-1">
-                            Sudah punya akun? <a href="{{ route('login') }}" class="text-decoration-none fw-semibold">Login di sini</a>
-                        </p>
-                        <a href="{{ route('home') }}" class="small text-secondary text-decoration-none">&larr; Kembali ke Beranda</a>
-                    </div>
-                </div>
-            </div>
+        <div>
+          <h1 class="font-display text-3xl font-extrabold text-on-surface">Buat Akun Orca Daily</h1>
+          <p class="font-body text-sm text-on-surface-variant mt-gutter-xs">Daftar sebagai pelanggan Orca Daily Frozen Food Batam.</p>
         </div>
-    </div>
-</div>
 
-<script src="{{ asset('assets/js/vendor/bootstrap.bundle.min.js') }}"></script>
+        <div class="grid grid-cols-2 bg-frost-mint/60 p-gutter-xs rounded-full">
+          <a href="{{ route('login') }}" class="text-center text-on-surface hover:text-primary rounded-full py-gutter-sm font-label text-xs font-semibold">Masuk</a>
+          <a href="{{ route('register') }}" class="text-center bg-primary text-on-primary rounded-full py-gutter-sm font-label text-xs font-semibold shadow-sm">Daftar Akun</a>
+        </div>
+
+        @if ($errors->any())
+          <div class="bg-promo-container text-on-promo-container rounded-lg px-4 py-3 text-sm">
+            <ul class="list-disc pl-4 space-y-1">
+              @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+              @endforeach
+            </ul>
+          </div>
+        @endif
+
+        <form action="{{ route('register') }}" method="POST" class="flex flex-col gap-3">
+          @csrf
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-xs font-semibold text-on-surface">Nama Lengkap <span class="text-error">*</span></span>
+            <input type="text" name="name" id="name" value="{{ old('name') }}" placeholder="Nama lengkap Anda" required
+              class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-xs font-semibold text-on-surface">Email <span class="text-error">*</span></span>
+            <input type="email" name="email" id="email" value="{{ old('email') }}" placeholder="nama@email.com" required
+              class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-xs font-semibold text-on-surface">Nomor HP / WhatsApp</span>
+            <input type="text" name="phone_number" id="phone_number" value="{{ old('phone_number') }}" placeholder="0812xxxxxxxx"
+              class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-xs font-semibold text-on-surface">Alamat Pengiriman</span>
+            <textarea name="address" id="address" rows="2" placeholder="Alamat lengkap di Batam..."
+              class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2 text-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">{{ old('address') }}</textarea>
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-xs font-semibold text-on-surface">Password <span class="text-error">*</span></span>
+              <input type="password" name="password" id="password" placeholder="Min. 8 karakter" required
+                class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-xs font-semibold text-on-surface">Konfirmasi Password <span class="text-error">*</span></span>
+              <input type="password" name="password_confirmation" id="password_confirmation" placeholder="Ulangi password" required
+                class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+            </label>
+          </div>
+
+          <button type="submit" class="w-full bg-primary text-on-primary hover:bg-primary-dark rounded-lg py-3 font-label text-sm font-semibold shadow-md transition-colors mt-1">
+            Daftar Sekarang
+          </button>
+        </form>
+
+        <a href="{{ route('products.index') }}" class="inline-flex items-center justify-center gap-gutter-sm w-full border border-outline-variant bg-surface-container-lowest text-on-surface hover:border-primary hover:bg-frost-mint/40 rounded-lg px-gutter-md py-2.5 font-label text-sm font-semibold transition-colors">
+          <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">shopping_bag</span>
+          <span>Lanjut Pesan sebagai Tamu (Guest)</span>
+        </a>
+
+        <div class="text-center">
+          <a href="{{ route('home') }}" class="font-label text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_back</span>
+            <span>Kembali ke Beranda</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
 </body>
 </html>

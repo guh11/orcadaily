@@ -292,4 +292,27 @@ class PromotionModuleTest extends TestCase
         $this->actingAs($customer)->get(route('admin.vouchers.index'))->assertForbidden();
         $this->actingAs($customer)->get(route('admin.reviews.index'))->assertForbidden();
     }
+
+    public function test_integrated_catalog_auth_and_admin_dashboard_render(): void
+    {
+        $product = $this->product();
+
+        $this->get(route('products.index'))
+            ->assertOk()
+            ->assertSee('Katalog Menu Orca Daily')
+            ->assertSee($product->name);
+
+        $this->get(route('login'))->assertOk()->assertSee('Masuk');
+        $this->get(route('register'))->assertOk()->assertSee('Daftar Sekarang');
+
+        $this->actingAs($this->admin())
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Dashboard Overview');
+
+        $this->actingAs($this->admin())
+            ->get(route('admin.products.index'))
+            ->assertOk()
+            ->assertSee('Manajemen Katalog');
+    }
 }

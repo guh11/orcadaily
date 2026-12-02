@@ -3,89 +3,119 @@
   $total = $summary['total'];
 @endphp
 
-<section class="reviews" id="ulasan" aria-labelledby="ulasan-title">
-  <div class="section__head">
-    <div>
-      <p class="eyebrow">Ulasan Pembeli</p>
-      <h2 class="section__title" id="ulasan-title">Ulasan &amp; Penilaian</h2>
-    </div>
+<section id="ulasan" class="pt-gutter-xl border-t border-outline-variant flex flex-col gap-gutter-lg scroll-mt-24" aria-labelledby="ulasan-title">
+  <div>
+    <span class="font-label text-label-md text-primary uppercase tracking-wider">Penilaian Pembeli</span>
+    <h2 id="ulasan-title" class="font-headline text-headline-lg text-on-surface mt-1">Ulasan &amp; Penilaian</h2>
   </div>
 
-  <div class="reviews__layout">
-    <aside class="reviews__summary" aria-label="Ringkasan rating">
-      <div class="revsum">
-        <div class="revsum__score">
-          <strong>{{ number_format($average, 1) }}</strong>
-          <div>
-            <small>/ 5.0</small><br>
-            <span class="stars" style="--rate: {{ min(round($average * 20), 100) }}%" aria-label="{{ number_format($average, 1) }} dari 5 bintang"></span>
-            <span class="revsum__based">Berdasarkan {{ $total }} ulasan</span>
-          </div>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+    <aside class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md" aria-label="Ringkasan rating">
+      <div class="flex items-center gap-gutter-md pb-gutter-md border-b border-outline-variant">
+        <div class="flex items-baseline gap-1 tabular-nums">
+          <span class="font-display text-headline-lg text-on-surface">{{ number_format($average, 1) }}</span>
+          <span class="font-body text-body-md text-on-surface-variant">/ 5.0</span>
         </div>
-        <ul class="revsum__bars">
-          @foreach ($summary['distribution'] as $star => $count)
-            <li>
-              <span>{{ $star }} ★</span>
-              <div class="revbar"><span style="width: {{ $total ? round($count / $total * 100) : 0 }}%"></span></div>
-              <span>{{ $count }}</span>
-            </li>
-          @endforeach
-        </ul>
+        <div>
+          <div class="flex items-center text-star" aria-label="{{ number_format($average, 1) }} dari 5 bintang">
+            @for ($i = 1; $i <= 5; $i++)
+              <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' {{ $i <= round($average) ? 1 : 0 }};" aria-hidden="true">star</span>
+            @endfor
+          </div>
+          <span class="font-body text-body-md text-on-surface-variant">Berdasarkan {{ $total }} ulasan</span>
+        </div>
       </div>
+
+      <ul class="flex flex-col gap-2">
+        @foreach ($summary['distribution'] as $star => $count)
+          <li class="flex items-center gap-3 tabular-nums">
+            <span class="font-label text-label-md text-on-surface w-9">{{ $star }} &#9733;</span>
+            <div class="flex-1 h-2.5 rounded-full bg-surface-container-low overflow-hidden">
+              <div class="h-full bg-star rounded-full" style="width: {{ $total ? round($count / $total * 100) : 0 }}%"></div>
+            </div>
+            <span class="font-body text-body-md text-on-surface-variant w-7 text-right">{{ $count }}</span>
+          </li>
+        @endforeach
+      </ul>
     </aside>
 
-    <div class="reviews__main">
+    <div class="lg:col-span-8 flex flex-col gap-gutter-lg min-w-0">
       @if (session('review_success'))
-        <div class="rev-alert" role="status">{{ session('review_success') }}</div>
+        <div class="bg-primary-container text-on-primary-container border border-primary/20 rounded-xl px-4 py-3 font-label text-label-lg" role="status">
+          {{ session('review_success') }}
+        </div>
       @endif
 
       @auth
-        <form class="rev-form" method="POST" action="{{ route('products.reviews.store', $product->id) }}" novalidate>
+        <form method="POST" action="{{ route('products.reviews.store', $product->id) }}" novalidate
+          class="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
           @csrf
-          <h3>{{ $ownReview ? 'Edit ulasanmu' : 'Tulis ulasan' }}</h3>
-          <p class="rev-form__hint">
-            {{ $ownReview ? 'Kamu sudah pernah mengulas produk ini. Perbarui penilaianmu kapan saja.' : 'Ceritakan pengalamanmu memakai produk ini.' }}
-          </p>
+          <div>
+            <h3 class="font-headline text-title-lg text-on-surface">{{ $ownReview ? 'Edit Ulasanmu' : 'Tulis Ulasan' }}</h3>
+            <p class="font-body text-body-md text-on-surface-variant">
+              {{ $ownReview ? 'Kamu sudah pernah mengulas produk ini. Perbarui penilaianmu kapan saja.' : 'Ceritakan pengalamanmu menikmati produk ini.' }}
+            </p>
+          </div>
 
           <div class="starpick" role="radiogroup" aria-label="Rating produk">
             @foreach ([5, 4, 3, 2, 1] as $star)
               <input type="radio" name="rating" id="rating-{{ $star }}" value="{{ $star }}" @checked((int) old('rating', $ownReview?->rating) === $star)>
-              <label for="rating-{{ $star }}" title="{{ $star }} bintang"><span aria-hidden="true">★</span><span class="visually-hidden">{{ $star }} bintang</span></label>
+              <label for="rating-{{ $star }}" title="{{ $star }} bintang"><span aria-hidden="true">&#9733;</span><span class="sr-only">{{ $star }} bintang</span></label>
             @endforeach
           </div>
-          @error('rating')<p class="rev-form__error">{{ $message }}</p>@enderror
+          @error('rating')<p class="font-label text-label-md text-error">{{ $message }}</p>@enderror
 
-          <label for="rev-comment" class="visually-hidden">Ulasan</label>
-          <textarea id="rev-comment" name="comment" rows="4" maxlength="1000" placeholder="Bagaimana rasa, tekstur, dan kemasannya?" required>{{ old('comment', $ownReview?->comment) }}</textarea>
-          @error('comment')<p class="rev-form__error">{{ $message }}</p>@enderror
+          <label for="rev-comment" class="sr-only">Ulasan</label>
+          <textarea id="rev-comment" name="comment" rows="3" maxlength="1000" required
+            placeholder="Bagaimana rasa, tekstur, dan kemasannya?"
+            class="w-full rounded-xl border border-outline-variant bg-surface-container-low/40 px-4 py-3 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">{{ old('comment', $ownReview?->comment) }}</textarea>
+          @error('comment')<p class="font-label text-label-md text-error">{{ $message }}</p>@enderror
 
-          <button type="submit" class="btn-emp btn-emp--primary mt-3">{{ $ownReview ? 'Perbarui Ulasan' : 'Kirim Ulasan' }}</button>
+          <div>
+            <button type="submit" class="inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-dark rounded-full px-gutter-xl py-2.5 font-label text-label-lg transition-colors">
+              {{ $ownReview ? 'Perbarui Ulasan' : 'Kirim Ulasan' }}
+            </button>
+          </div>
         </form>
       @else
-        <div class="rev-form__login">
-          <p class="mb-3">Masuk terlebih dahulu untuk menulis ulasan produk ini.</p>
-          <a href="{{ route('login') }}" class="btn-emp btn-emp--primary">Masuk untuk Mengulas</a>
+        <div class="bg-surface-container-lowest border border-dashed border-primary/30 rounded-xl p-gutter-lg text-center flex flex-col items-center gap-3">
+          <p class="font-body text-body-md text-on-surface-variant">Masuk terlebih dahulu untuk menulis ulasan produk ini.</p>
+          <a href="{{ route('login') }}" class="inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-dark rounded-full px-gutter-xl py-2.5 font-label text-label-lg">
+            Masuk untuk Mengulas
+          </a>
         </div>
       @endauth
 
       @if ($reviews->isEmpty())
-        <p class="promo-empty">Belum ada ulasan. Jadilah yang pertama mengulas produk ini.</p>
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg text-center font-body text-body-md text-on-surface-variant">
+          Belum ada ulasan. Jadilah yang pertama mengulas produk ini.
+        </div>
       @else
-        <ul class="revlist">
+        <ul class="flex flex-col gap-gutter-md">
           @foreach ($reviews as $review)
-            <li class="rev">
-              <div class="rev__head">
-                <div class="rev__avatar" aria-hidden="true">{{ $review->initials }}</div>
-                <div class="rev__meta">
-                  <strong>{{ $review->user->name }}</strong>
-                  <span class="rev__date">{{ $review->created_at->locale('id')->translatedFormat('d M Y') }}</span>
+            <li class="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg shadow-sm flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container font-label text-label-lg flex items-center justify-center shrink-0">
+                    {{ $review->initials }}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <strong class="font-title text-title-md text-on-surface">{{ $review->user->name }}</strong>
+                      @if (auth()->id() === $review->user_id)
+                        <span class="bg-frost-mint text-on-frost-mint px-2.5 py-0.5 rounded-full font-label text-label-sm">Ulasanmu</span>
+                      @endif
+                    </div>
+                    <span class="font-body text-label-md text-on-surface-variant">{{ $review->created_at->locale('id')->translatedFormat('d M Y') }}</span>
+                  </div>
                 </div>
-                @if (auth()->id() === $review->user_id)
-                  <span class="rev__mine">Ulasanmu</span>
-                @endif
-                <span class="stars" style="--rate: {{ $review->rating * 20 }}%" aria-label="{{ $review->rating }} dari 5 bintang"></span>
+                <div class="flex items-center text-star" aria-label="{{ $review->rating }} dari 5 bintang">
+                  @for ($i = 1; $i <= 5; $i++)
+                    <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' {{ $i <= $review->rating ? 1 : 0 }};" aria-hidden="true">star</span>
+                  @endfor
+                </div>
               </div>
-              <p class="rev__body">{{ $review->comment }}</p>
+              <p class="font-body text-body-md text-on-surface-variant break-words">{{ $review->comment }}</p>
             </li>
           @endforeach
         </ul>

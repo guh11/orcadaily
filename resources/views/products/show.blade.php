@@ -1,243 +1,208 @@
-<!DOCTYPE html>
-<html lang="id">
-  <head>
-    <script>document.documentElement.classList.add('js')</script>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $product->name }} &mdash; Orca Daily</title>
-    <meta name="description" content="{{ $product->description ?? 'Detail produk di katalog Orca Daily.' }}">
-    <meta name="theme-color" content="#0c6b58">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    {{-- Path CSS Emporium sesuai folder public/asset --}}
-    <link rel="stylesheet" href="{{ asset('asset/css/vendor/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('asset/css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('asset/css/orca-store.css') }}">
-  </head>
-  <body>
-    <a class="skip-link" href="#main">Langsung ke konten</a>
-    @php
-      $imgUrl = $product->image_url;
-      $catName = $product->category_name ?? 'Umum';
-      $catSlug = \Illuminate\Support\Str::slug($catName);
-    @endphp
-    <!-- Header / Navbar -->
-    <header class="site-header" id="site-header">
-      <div class="container">
-        <nav class="navbar navbar-expand-lg emp-nav" aria-label="Navigasi Utama">
-          <a class="navbar-brand emp-brand" href="{{ url('/') }}" aria-label="Beranda Orca Daily">
-            <span class="emp-brand__mark" aria-hidden="true">
-              <img src="{{ asset('asset/img/lOGO ORCA DAILY.jpg') }}" alt="Logo Orca Daily" style="width: 40px; height: 40px; object-fit: contain; border-radius: 10px;">
-            </span>
-            <span class="emp-brand__name">Orca Daily</span>
-          </a>
-          <div class="emp-nav__actions">
-            <button type="button" class="emp-cartpill" data-cart-open aria-label="Buka draft">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16l-1.4 8.1a2 2 0 0 1-2 1.7H7.4a2 2 0 0 1-2-1.7L4 6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/></svg>
-              <span class="emp-cartpill__label">Draft</span>
-              <span class="emp-cartpill__count" data-cart-count>0</span>
-            </button>
-            <button class="emp-burger" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Buka menu" data-menu-toggle>
-              <span></span><span></span><span></span>
-            </button>
-          </div>
-        </nav>
-      </div>
-    </header>
-    <!-- Mobile menu -->
-    <div class="emp-mobile" id="mobileMenu" hidden>
-      <nav aria-label="Menu Mobile">
-        <ul class="emp-mobile__list">
-          <li><a href="{{ url('/') }}">Beranda Katalog</a></li>
-          <li><a href="{{ url('/') }}#categories">Kategori</a></li>
-          <li><a href="{{ url('/') }}#products">Daftar Produk</a></li>
-        </ul>
-      </nav>
-    </div>
-    <main id="main">
-      <div class="container">
-        <!-- Breadcrumb -->
-        <nav class="crumb" aria-label="Breadcrumb">
-          <ol>
-            <li><a href="{{ url('/') }}">Beranda</a></li>
-            <li><a href="{{ url('/') }}#products">{{ $catName }}</a></li>
-            <li aria-current="page">{{ $product->name }}</li>
-          </ol>
-        </nav>
-        <!-- Product Detail -->
-        <section class="pdp" aria-labelledby="pdp-title">
-          <!-- Gallery -->
-          <div class="pdp__gallery">
-            <div class="gallery">
-              <div class="gallery__main">
-                @if($product->stock > 5)
-                  <span class="badge-emp badge-emp--best">Stok Aman</span>
-                @elseif($product->stock > 0)
-                  <span class="badge-emp badge-emp--sale">Stok Menipis</span>
-                @else
-                  <span class="badge-emp badge-emp--deal">Habis</span>
-                @endif
-                <button class="gallery__zoom" type="button" data-lightbox-open aria-label="Perbesar gambar">
-                  <img src="{{ $imgUrl }}" width="640" height="640" style="object-fit: cover; object-position: center;" alt="{{ $product->name }}" data-main-image fetchpriority="high">
-                </button>
-              </div>
-              <ul class="gallery__thumbs" role="tablist" aria-label="Thumbnail gambar produk">
-                <li>
-                  <button class="gallery__thumb is-active" type="button" role="tab" aria-selected="true"
-                    data-thumb data-full="{{ $imgUrl }}">
-                    <img src="{{ $imgUrl }}" width="80" height="80" style="object-fit: cover; object-position: center;" loading="lazy" alt="Tampilan utama {{ $product->name }}">
-                  </button>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <!-- Info -->
-          <div class="pdp__info">
-            <p class="pdp__brand">{{ $catName }}</p>
-            <h1 class="pdp__title" id="pdp-title">{{ $product->name }}</h1>
-            <div class="pdp__meta">
-              <span class="pdp__sku">SKU: #{{ $product->id }}</span>
-              <span class="pdp__sku">Berat: {{ $product->weight_gram ?? 0 }}g</span>
-              @if($product->stock > 0)
-                <span class="pdp__instock">Stok tersedia ({{ $product->stock }} unit)</span>
-              @else
-                <span class="pdp__sku" style="color: #b91c1c;">Stok habis</span>
-              @endif
-            </div>
-            <div class="pdp__price">
-              <span class="price-now">Rp {{ number_format($product->price, 0, ',', '.') }}</span>
-            </div>
-            <p class="pdp__lead">
-              {{ $product->description ?? 'Informasi detail produk yang terdaftar di katalog manajemen Orca Daily.' }}
-            </p>
-            <!-- Qty + Aksi -->
-            <div class="pdp__buy">
-              <div class="stepper" data-stepper>
-                <button type="button" class="stepper__btn" data-step="-1" aria-label="Kurangi jumlah">−</button>
-                <input type="text" inputmode="numeric" class="stepper__input" value="1" data-qty aria-label="Jumlah">
-                <button type="button" class="stepper__btn" data-step="1" aria-label="Tambah jumlah">+</button>
-              </div>
-              <button type="button" class="btn-emp btn-emp--primary btn-emp--lg"
-                data-add-to-cart
-                data-id="prod-{{ $product->id }}"
-                data-name="{{ $product->name }}"
-                data-price="{{ $product->price }}"
-                data-img="{{ $imgUrl }}"
-                data-qty-source>
-                Tambah ke Draft
-              </button>
-              <a href="{{ route('products.index') }}#products" class="btn-emp btn-emp--ghost">Kembali</a>
-            </div>
-          </div>
-        </section>
-        <!-- Tabs Detail & Spesifikasi -->
-        <section class="ptabs" aria-label="Informasi lengkap produk">
-          <div class="ptabs__nav" role="tablist" aria-label="Tab informasi produk">
-            <button class="ptab is-active" role="tab" id="tab-desc" aria-controls="panel-desc" aria-selected="true" tabindex="0">Deskripsi</button>
-            <button class="ptab" role="tab" id="tab-specs" aria-controls="panel-specs" aria-selected="false" tabindex="-1">Spesifikasi</button>
-          </div>
-          <div class="ptabs__panels">
-            <div class="ppanel is-active" id="panel-desc" role="tabpanel" aria-labelledby="tab-desc" tabindex="0">
-              <div class="prose">
-                <p>{{ $product->description ?? 'Belum ada deskripsi tambahan untuk produk ini.' }}</p>
-                <h3>Ringkasan Produk</h3>
-                <ul>
-                  <li>Nama Produk: <strong>{{ $product->name }}</strong></li>
-                  <li>Kategori: <strong>{{ $catName }}</strong></li>
-                  <li>Harga Satuan: <strong>Rp {{ number_format($product->price, 0, ',', '.') }}</strong></li>
-                  <li>Sisa Stok: <strong>{{ $product->stock }} unit</strong></li>
-                </ul>
-              </div>
-            </div>
-            <div class="ppanel" id="panel-specs" role="tabpanel" aria-labelledby="tab-specs" tabindex="0" hidden>
-              <table class="spec">
-                <tbody>
-                  <tr><th scope="row">ID Produk</th><td>{{ $product->id }}</td></tr>
-                  <tr><th scope="row">Nama Produk</th><td>{{ $product->name }}</td></tr>
-                  <tr><th scope="row">Kategori</th><td>{{ $catName }}</td></tr>
-                  <tr><th scope="row">Harga</th><td>Rp {{ number_format($product->price, 0, ',', '.') }}</td></tr>
-                  <tr><th scope="row">Stok</th><td>{{ $product->stock }} unit</td></tr>
-                  <tr><th scope="row">Berat</th><td>{{ $product->weight_gram ?? 0 }} g</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-        @include('partials.product-reviews', ['product' => $product])
-        <!-- Produk Lainnya (Jika $relatedProducts dikirim dari Controller) -->
-        @if(!empty($relatedProducts) && $relatedProducts->isNotEmpty())
-          <section class="section" aria-labelledby="rel-h">
-            <div class="section__head">
-              <div>
-                <p class="eyebrow">Produk Lain di Katalog</p>
-                <h2 class="section__title" id="rel-h">Mungkin Kamu Juga Perlu</h2>
-              </div>
-            </div>
-            <div class="pgrid pgrid--rel">
-              @foreach ($relatedProducts as $rel)
-                <article class="pcard">
-                  <div class="pcard__media">
-                    <span class="badge-emp badge-emp--best">{{ $rel->stock > 0 ? 'Stok: ' . $rel->stock : 'Habis' }}</span>
-                    <a href="{{ route('products.show', $rel->id) }}" class="pcard__imglink">
-                      <img src="{{ $rel->image_url }}" width="300" height="300" style="object-fit: cover; object-position: center;" loading="lazy" alt="{{ $rel->name }}">
-                    </a>
-                  </div>
-                  <div class="pcard__body">
-                    <span class="pcard__cat">{{ $rel->category_name ?? 'Umum' }}</span>
-                    <h3 class="pcard__title"><a href="{{ route('products.show', $rel->id) }}">{{ $rel->name }}</a></h3>
-                    <div class="pcard__price">
-                      <span class="price-now">Rp {{ number_format($rel->price, 0, ',', '.') }}</span>
-                    </div>
-                  </div>
-                </article>
-              @endforeach
-            </div>
-          </section>
-        @endif
-      </div>
-    </main>
-    <!-- Footer -->
-    <footer class="foot">
-      <div class="container">
-        <div class="foot__bottom">
-          <p>&copy; 2026 Orca Daily &mdash; Semua hak dilindungi.</p>
+@extends('layouts.app')
+
+@section('title', $product->name)
+@section('description', $product->description ?? 'Detail produk di katalog Orca Daily.')
+
+@section('content')
+  @php
+    $imgUrl = $product->image_url;
+    $catName = $product->category_name ?? 'Umum';
+    $rupiah = fn ($amount) => 'Rp ' . number_format((float) $amount, 0, ',', '.');
+  @endphp
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-xl">
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-gutter-xs font-label text-label-md text-on-surface-variant">
+      <a href="{{ route('home') }}" class="hover:text-primary">Beranda</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{ route('products.index') }}" class="hover:text-primary">Katalog</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-on-surface">{{ $product->name }}</span>
+    </nav>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <div class="lg:col-span-5">
+        <div class="relative rounded-xl overflow-hidden bg-surface-container-lowest border border-outline-variant shadow-sm aspect-square">
+          <img src="{{ $imgUrl }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+          @if ($product->stock > 5)
+            <span class="absolute top-4 left-4 bg-primary text-on-primary px-3 py-1 rounded-full font-label text-label-sm">Stok Aman</span>
+          @elseif ($product->stock > 0)
+            <span class="absolute top-4 left-4 bg-promo-accent text-on-promo-accent px-3 py-1 rounded-full font-label text-label-sm">Stok Menipis</span>
+          @else
+            <span class="absolute top-4 left-4 bg-error text-on-error px-3 py-1 rounded-full font-label text-label-sm">Stok Habis</span>
+          @endif
         </div>
       </div>
-    </footer>
-    <!-- Cart / Draft Drawer -->
-    <div class="cart-overlay" data-cart-overlay hidden></div>
-    <aside class="cart" id="cartDrawer" aria-label="Draft Seleksi Produk" aria-modal="true" role="dialog" aria-hidden="true" tabindex="-1">
-      <div class="cart__head">
-        <h2 class="cart__title">Draft Seleksi <span data-cart-count-text>(0)</span></h2>
-        <button type="button" class="cart__close" data-cart-close aria-label="Tutup panel">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+
+      <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg sm:p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="bg-primary-container text-on-primary-container px-3 py-1 rounded-full font-label text-label-sm">{{ $catName }}</span>
+          <span class="font-label text-label-sm text-on-surface-variant">SKU #{{ $product->id }}</span>
+          <span class="font-label text-label-sm text-on-surface-variant">&bull; Berat {{ $product->weight_gram ?? 0 }}gr</span>
+        </div>
+
+        <h1 class="font-display text-headline-lg text-on-surface">{{ $product->name }}</h1>
+
+        <div class="flex items-baseline gap-3">
+          <span class="font-display text-headline-lg text-primary tabular-nums">{{ $rupiah($product->price) }}</span>
+          @if ($product->stock > 0)
+            <span class="font-label text-label-md text-primary">Tersedia ({{ $product->stock }} pcs)</span>
+          @else
+            <span class="font-label text-label-md text-error">Stok habis</span>
+          @endif
+        </div>
+
+        <p class="font-body text-body-lg text-on-surface-variant leading-relaxed">
+          {{ $product->description ?? 'Olahan lauk beku praktis berkualitas dari dapur Orca Daily Batam.' }}
+        </p>
+
+        <div class="pt-gutter-sm border-t border-outline-variant flex flex-wrap items-center gap-3">
+          <div data-stepper class="inline-flex items-center border border-outline-variant rounded-full bg-surface-container-low/50 px-2 py-1">
+            <button type="button" data-step="-1" aria-label="Kurangi jumlah" class="w-9 h-9 rounded-full hover:bg-frost-mint font-title text-title-lg text-on-surface">&minus;</button>
+            <input type="text" inputmode="numeric" value="1" data-qty aria-label="Jumlah"
+              class="w-12 text-center border-0 bg-transparent font-label text-label-lg text-on-surface focus:ring-0 tabular-nums">
+            <button type="button" data-step="1" aria-label="Tambah jumlah" class="w-9 h-9 rounded-full hover:bg-frost-mint font-title text-title-lg text-on-surface">+</button>
+          </div>
+
+          <button type="button"
+            data-add-to-cart data-qty-source
+            data-id="prod-{{ $product->id }}" data-name="{{ $product->name }}"
+            data-price="{{ $product->price }}" data-img="{{ $imgUrl }}"
+            @disabled($product->stock <= 0)
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 rounded-full px-gutter-xl py-3 font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_cart</span>
+            <span>+ Keranjang</span>
+          </button>
+
+          <a href="{{ route('products.index') }}" class="inline-flex items-center justify-center border border-outline-variant hover:border-primary rounded-full px-gutter-lg py-3 font-label text-label-lg text-on-surface transition-colors">
+            Kembali
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden" aria-label="Informasi lengkap produk">
+      <div class="flex items-center gap-2 px-gutter-lg pt-gutter-lg border-b border-outline-variant" role="tablist" aria-label="Tab informasi produk">
+        <button type="button" role="tab" id="tab-desc" aria-controls="panel-desc" aria-selected="true"
+          data-product-tab="panel-desc"
+          class="px-5 py-2.5 rounded-t-lg font-label text-label-lg bg-primary text-on-primary transition-colors">
+          Deskripsi
+        </button>
+        <button type="button" role="tab" id="tab-specs" aria-controls="panel-specs" aria-selected="false"
+          data-product-tab="panel-specs"
+          class="px-5 py-2.5 rounded-t-lg font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors">
+          Spesifikasi
         </button>
       </div>
-      <ul class="cart__items" data-cart-items></ul>
-      <div class="cart__empty" data-cart-empty>
-        <p>Belum ada produk di draft.</p>
-        <button type="button" class="btn-emp btn-emp--ghost" data-cart-close>Kembali</button>
-      </div>
-      <div class="cart__foot" data-cart-foot hidden>
-        <div class="cart__subtotal">
-          <span>Estimasi Nilai</span>
-          <strong data-cart-subtotal>Rp 0</strong>
+
+      <div class="p-gutter-lg sm:p-gutter-xl">
+        <div id="panel-desc" role="tabpanel" aria-labelledby="tab-desc" data-product-panel>
+          <p class="font-body text-body-lg text-on-surface-variant leading-relaxed">
+            {{ $product->description ?? 'Belum ada deskripsi tambahan untuk produk ini.' }}
+          </p>
         </div>
-        <button type="button" class="btn-emp btn-emp--primary btn-emp--block" data-cart-close>Selesai Tinjau</button>
+
+        <div id="panel-specs" role="tabpanel" aria-labelledby="tab-specs" data-product-panel hidden>
+          <div class="overflow-x-auto border border-outline-variant rounded-xl max-w-2xl">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low text-on-surface">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md border-b border-outline-variant w-44">Atribut</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md border-b border-outline-variant">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant font-body text-body-md">
+                <tr class="bg-surface-container-lowest">
+                  <th scope="row" class="px-4 py-3 font-label text-on-surface-variant">ID Produk</th>
+                  <td class="px-4 py-3 font-semibold text-on-surface tabular-nums">#{{ $product->id }}</td>
+                </tr>
+                <tr class="bg-surface-container-low/30">
+                  <th scope="row" class="px-4 py-3 font-label text-on-surface-variant">Nama Produk</th>
+                  <td class="px-4 py-3 font-semibold text-on-surface">{{ $product->name }}</td>
+                </tr>
+                <tr class="bg-surface-container-lowest">
+                  <th scope="row" class="px-4 py-3 font-label text-on-surface-variant">Kategori</th>
+                  <td class="px-4 py-3 font-semibold text-on-surface">{{ $catName }}</td>
+                </tr>
+                <tr class="bg-surface-container-low/30">
+                  <th scope="row" class="px-4 py-3 font-label text-on-surface-variant">Harga Satuan</th>
+                  <td class="px-4 py-3 font-semibold text-primary tabular-nums">{{ $rupiah($product->price) }}</td>
+                </tr>
+                <tr class="bg-surface-container-lowest">
+                  <th scope="row" class="px-4 py-3 font-label text-on-surface-variant">Stok Tersedia</th>
+                  <td class="px-4 py-3 font-semibold text-on-surface tabular-nums">{{ $product->stock }} unit</td>
+                </tr>
+                <tr class="bg-surface-container-low/30">
+                  <th scope="row" class="px-4 py-3 font-label text-on-surface-variant">Berat Bersih</th>
+                  <td class="px-4 py-3 font-semibold text-on-surface tabular-nums">{{ $product->weight_gram ?? 0 }} g</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
-    </aside>
-    <!-- Lightbox -->
-    <div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-label="Viewer gambar produk">
-      <button class="lightbox__close" type="button" data-lightbox-close aria-label="Tutup viewer gambar">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </button>
-      <img src="{{ $imgUrl }}" width="900" height="900" style="object-fit: cover; object-position: center;" alt="Gambar {{ $product->name }}" data-lightbox-img>
-    </div>
-    <!-- Toasts -->
-    <div class="toasts" data-toasts aria-live="polite" aria-atomic="false"></div>
-    {{-- Path JS Emporium sesuai folder public/asset --}}
-    <script src="{{ asset('asset/js/vendor/bootstrap.bundle.min.js') }}"></script>
-    <script src="{{ asset('asset/js/main.js') }}"></script>
-  </body>
-</html>
+    </section>
+
+    @include('partials.product-reviews', ['product' => $product])
+
+    @if (! empty($relatedProducts) && $relatedProducts->isNotEmpty())
+      <section class="pt-gutter-xl border-t border-outline-variant flex flex-col gap-gutter-lg" aria-labelledby="rel-h">
+        <div>
+          <span class="font-label text-label-md text-primary uppercase tracking-wider">Produk Lainnya</span>
+          <h2 id="rel-h" class="font-headline text-headline-lg text-on-surface mt-1">Mungkin Kamu Juga Perlu</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+          @foreach ($relatedProducts as $rel)
+            <article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:-translate-y-1 transition-transform duration-surface-enter flex flex-col">
+              <a href="{{ route('products.show', $rel->id) }}" class="aspect-square overflow-hidden bg-surface-container-low relative block">
+                <img src="{{ $rel->image_url }}" alt="{{ $rel->name }}" loading="lazy" class="w-full h-full object-cover">
+              </a>
+              <div class="p-gutter-md flex flex-col gap-gutter-xs flex-1">
+                <h3 class="font-title text-title-md text-on-surface">
+                  <a href="{{ route('products.show', $rel->id) }}" class="hover:text-primary">{{ $rel->name }}</a>
+                </h3>
+                <div class="mt-auto pt-gutter-sm flex items-center justify-between gap-2">
+                  <span class="font-headline text-title-lg text-primary tabular-nums">{{ $rupiah($rel->price) }}</span>
+                  <button type="button"
+                    data-add-to-cart data-id="prod-{{ $rel->id }}" data-name="{{ $rel->name }}"
+                    data-price="{{ $rel->price }}" data-img="{{ $rel->image_url }}"
+                    class="bg-primary text-on-primary hover:bg-primary-dark rounded-full px-gutter-md py-2 font-label text-label-md">
+                    + Keranjang
+                  </button>
+                </div>
+              </div>
+            </article>
+          @endforeach
+        </div>
+      </section>
+    @endif
+  </main>
+@endsection
+
+@push('scripts')
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var tabs = document.querySelectorAll('[data-product-tab]');
+    var panels = document.querySelectorAll('[data-product-panel]');
+    if (!tabs.length || !panels.length) return;
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var targetId = tab.getAttribute('data-product-tab');
+
+        tabs.forEach(function (t) {
+          var active = t === tab;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.classList.toggle('bg-primary', active);
+          t.classList.toggle('text-on-primary', active);
+          t.classList.toggle('text-on-surface-variant', !active);
+        });
+
+        panels.forEach(function (panel) {
+          panel.hidden = panel.id !== targetId;
+        });
+      });
+    });
+  });
+</script>
+@endpush
