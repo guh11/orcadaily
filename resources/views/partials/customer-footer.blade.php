@@ -16,7 +16,8 @@
       <a href="{{ route('home') }}" class="font-body text-body-md text-on-primary-dark/80 hover:text-lime-fresh">Beranda</a>
       <a href="{{ route('products.index') }}" class="font-body text-body-md text-on-primary-dark/80 hover:text-lime-fresh">Katalog Menu</a>
       <a href="{{ route('promo.index') }}" class="font-body text-body-md text-on-primary-dark/80 hover:text-lime-fresh">Promo &amp; Voucher</a>
-      <a href="{{ route('home') }}#lacak" class="font-body text-body-md text-on-primary-dark/80 hover:text-lime-fresh">Lacak Pesanan</a>
+      <a href="{{ route('orders.checkout') }}" class="font-body text-body-md text-on-primary-dark/80 hover:text-lime-fresh">Checkout</a>
+      <a href="{{ route('orders.track') }}" class="font-body text-body-md text-on-primary-dark/80 hover:text-lime-fresh">Lacak Pesanan</a>
       <a href="{{ route('home') }}#konfirmasi" class="font-body text-body-md text-on-primary-dark/80 hover:text-lime-fresh">Konfirmasi Bayar</a>
     </div>
     <div class="flex flex-col gap-gutter-sm">
@@ -67,9 +68,9 @@
         <span class="font-label text-label-lg text-on-surface-variant">Subtotal</span>
         <strong id="cart-subtotal" class="font-headline text-title-lg text-primary tabular-nums">Rp 0</strong>
       </div>
-      <a href="{{ route('products.index') }}" onclick="document.getElementById('cart-drawer').classList.add('hidden')"
+      <a href="{{ route('orders.checkout') }}" onclick="document.getElementById('cart-drawer').classList.add('hidden')"
         class="w-full inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-dark rounded-full py-gutter-sm min-h-12 font-label text-label-lg transition-colors">
-        Lanjut Belanja
+        Checkout Sekarang
       </a>
     </div>
   </div>

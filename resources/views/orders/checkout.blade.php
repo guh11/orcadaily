@@ -15,13 +15,13 @@
         background: #fff; border: 1px solid #e8eceb; border-radius: 16px;
         overflow: hidden; height: 100%; transition: border-color .2s, box-shadow .2s;
     }
-    .product-card.active { border-color: #0c6b58; box-shadow: 0 0 0 3px rgba(12, 107, 88, .12); }
+    .product-card.active { border-color: #0F5132; box-shadow: 0 0 0 3px rgba(15, 81, 50, .15); }
     .product-thumb {
         height: 110px; display: flex; align-items: center; justify-content: center;
-        background: linear-gradient(135deg, #e6f2ef, #f4f9f7); color: #0c6b58; font-size: 42px;
+        background: linear-gradient(135deg, #E8F5EE, #F4FBF8); color: #0F5132; font-size: 42px;
     }
     .product-name { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; line-height: 1.3; }
-    .product-price { color: #0c6b58; font-weight: 700; }
+    .product-price { color: #0F5132; font-weight: 700; }
 
     .qty-box {
         display: inline-flex; align-items: center;
@@ -29,9 +29,9 @@
     }
     .qty-box button {
         border: 0; background: #fff; width: 36px; height: 36px;
-        font-size: 18px; line-height: 1; color: #0c6b58;
+        font-size: 18px; line-height: 1; color: #0F5132;
     }
-    .qty-box button:hover { background: #e6f2ef; }
+    .qty-box button:hover { background: #E8F5EE; }
     .qty-box input {
         width: 44px; border: 0; text-align: center; font-weight: 700;
         padding: 0; -moz-appearance: textfield; background: transparent;
@@ -42,7 +42,7 @@
 
     .summary-card { position: sticky; top: 16px; }
     .summary-empty { color: #8a9a95; text-align: center; padding: 16px 0; }
-    .summary-total { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 22px; color: #0c6b58; }
+    .summary-total { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 22px; color: #0F5132; }
     .co-note { font-size: 13px; color: #6b7b76; }
 </style>
 @endpush

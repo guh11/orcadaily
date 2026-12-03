@@ -36,8 +36,8 @@
         <span>Promo</span>
         <span class="bg-promo-accent text-white px-1.5 py-0.5 rounded-full font-label text-[10px] font-bold leading-none">HOT</span>
       </a>
-      <a href="{{ route('home') }}#lacak"
-         class="px-4 py-1.5 rounded-full text-on-surface hover:text-primary font-label text-label-md transition-colors duration-state-change">
+      <a href="{{ route('orders.track') }}"
+         class="px-4 py-1.5 rounded-full font-label text-label-md transition-colors duration-state-change {{ request()->routeIs('orders.track') ? 'bg-frost-mint text-on-frost-mint' : 'text-on-surface hover:text-primary' }}">
         Lacak Pesanan
       </a>
     </nav>
@@ -109,7 +109,7 @@
         <span>Promo &amp; Deals</span>
         <span class="bg-promo-accent text-white px-2 py-0.5 rounded-full font-label text-label-sm">HOT</span>
       </a>
-      <a href="{{ route('home') }}#lacak" class="px-4 py-2.5 rounded-lg font-label text-label-lg text-on-surface hover:bg-surface-container-low">Lacak Pesanan</a>
+      <a href="{{ route('orders.track') }}" class="px-4 py-2.5 rounded-lg font-label text-label-lg {{ request()->routeIs('orders.track') ? 'bg-frost-mint text-on-frost-mint' : 'text-on-surface hover:bg-surface-container-low' }}">Lacak Pesanan</a>
       <a href="{{ route('home') }}#konfirmasi" class="px-4 py-2.5 rounded-lg font-label text-label-lg text-on-surface hover:bg-surface-container-low">Konfirmasi Bayar</a>
       <div class="pt-2 mt-2 border-t border-outline-variant flex flex-wrap gap-2">
         @auth
