@@ -68,7 +68,7 @@
         <span class="font-label text-label-lg text-on-surface-variant">Subtotal</span>
         <strong id="cart-subtotal" class="font-headline text-title-lg text-primary tabular-nums">Rp 0</strong>
       </div>
-      <a href="{{ route('orders.checkout') }}" onclick="document.getElementById('cart-drawer').classList.add('hidden')"
+      <a href="{{ route('orders.checkout') }}" data-checkout-link onclick="document.getElementById('cart-drawer').classList.add('hidden')"
         class="w-full inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-dark rounded-full py-gutter-sm min-h-12 font-label text-label-lg transition-colors">
         Checkout Sekarang
       </a>

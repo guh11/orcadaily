@@ -6,6 +6,8 @@
   <title>@yield('title', 'Orca Daily') — Orca Daily Batam</title>
   <meta name="description" content="@yield('description', 'UMKM Lauk & Makanan Frozen Food Praktis di Batam. Siap masak dalam 5 menit, 100% halal & tanpa pengawet.')">
   <meta name="theme-color" content="#0F5132">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="cart-sync-url" content="{{ route('cart.sync') }}">
   <link rel="icon" type="image/jpeg" href="{{ asset('asset/img/LOGO ORCA DAILY.jpg') }}">
 
   @if (request()->routeIs('orders.*'))

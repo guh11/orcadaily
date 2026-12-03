@@ -22,6 +22,36 @@
     } catch (e) {}
   }
 
+  function clearCart() {
+    saveCart([]);
+    renderCart();
+  }
+
+  function syncCartToServer(items) {
+    var urlMeta = document.querySelector('meta[name="cart-sync-url"]');
+    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    var url = urlMeta ? urlMeta.getAttribute("content") : "/cart/sync";
+    var token = csrfMeta ? csrfMeta.getAttribute("content") : "";
+
+    var payload = (items || loadCart()).map(function (it) {
+      return { id: it.id, qty: it.qty || 1 };
+    });
+
+    return fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "X-CSRF-TOKEN": token
+      },
+      body: JSON.stringify({ items: payload })
+    }).catch(function () {
+      return null;
+    });
+  }
+
   function renderCart() {
     var items = loadCart();
     var countEl = document.getElementById("cart-count");
@@ -97,6 +127,7 @@
     }
     saveCart(items);
     renderCart();
+    syncCartToServer(items);
     showToast(product.name + " ditambahkan ke keranjang");
   }
 
@@ -104,6 +135,22 @@
     renderCart();
 
     document.addEventListener("click", function (e) {
+      var checkoutLink = e.target.closest("[data-checkout-link], a[href$='/checkout']");
+      if (checkoutLink) {
+        var items = loadCart();
+        if (items.length) {
+          e.preventDefault();
+          var targetHref = checkoutLink.getAttribute("href");
+          Promise.race([
+            syncCartToServer(items),
+            new Promise(function (resolve) { setTimeout(resolve, 600); })
+          ]).then(function () {
+            window.location.href = targetHref;
+          });
+        }
+        return;
+      }
+
       var addBtn = e.target.closest("[data-add-to-cart]");
       if (addBtn) {
         var qty = 1;
@@ -126,9 +173,18 @@
         var next = loadCart().filter(function (it) { return String(it.id) !== String(id); });
         saveCart(next);
         renderCart();
+        syncCartToServer(next);
       }
     });
   }
+
+  window.OrcaCart = {
+    load: loadCart,
+    save: saveCart,
+    render: renderCart,
+    clear: clearCart,
+    sync: syncCartToServer
+  };
 
   function initDropdown(wrapId, btnId) {
     var wrap = document.getElementById(wrapId);

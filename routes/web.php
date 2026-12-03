@@ -61,6 +61,8 @@ Route::get('/admin/promo-ulasan', function () {
 })->name('admin.promo-ulasan');
 
 // Route Halaman Pesanan & Guest Checkout (Yunita)
+Route::post('/cart/sync', [OrderController::class, 'syncCart'])->name('cart.sync');
+Route::post('/checkout/voucher', [OrderController::class, 'applyVoucher'])->name('orders.voucher.apply');
 Route::get('/checkout', [OrderController::class, 'checkout'])->name('orders.checkout');
 Route::post('/checkout', [OrderController::class, 'store'])->name('orders.store');
 Route::get('/checkout/sukses', [OrderController::class, 'success'])->name('orders.success');

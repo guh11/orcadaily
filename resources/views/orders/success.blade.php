@@ -11,4 +11,16 @@
     <a href="/lacak-pesanan?invoice={{ $invoice }}" class="btn btn-primary rounded-pill px-4">Lacak Pesanan</a>
     <a href="/checkout" class="btn btn-outline-secondary rounded-pill px-4">Pesan Lagi</a>
 </div>
+
+@if (session('clear_cart'))
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.OrcaCart && typeof window.OrcaCart.clear === 'function') {
+            window.OrcaCart.clear();
+        } else {
+            try { localStorage.removeItem('orca_daily_cart_v1'); } catch (e) {}
+        }
+    });
+</script>
+@endif
 @endsection
