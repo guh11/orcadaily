@@ -13,6 +13,8 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\User\ProfileController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PaymentConfirmationController;
+use App\Http\Controllers\Admin\PaymentVerificationController;
 use Illuminate\Support\Facades\Schema;
 
 // Halaman Utama Toko Emporium (Template 1)
@@ -94,4 +96,15 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
     Route::patch('/reviews/{review}/featured', [AdminReviewController::class, 'toggleFeatured'])->name('reviews.featured');
     Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+});
+// User: Unggah Bukti Transfer by No. Invoice
+Route::get('/konfirmasi-pembayaran', [PaymentConfirmationController::class, 'index'])->name('payment.confirm');
+Route::post('/konfirmasi-pembayaran', [PaymentConfirmationController::class, 'store'])->name('payment.confirm.store');
+
+// Admin: Daftar, Verifikasi, Update Status & Hapus Bukti TF
+Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
+    Route::get('/konfirmasi-pembayaran', [PaymentVerificationController::class, 'index'])->name('payments.index');
+    Route::patch('/konfirmasi-pembayaran/{payment}/status', [PaymentVerificationController::class, 'updateStatus'])->name('payments.updateStatus');
+    Route::delete('/konfirmasi-pembayaran/{payment}', [PaymentVerificationController::class, 'destroy'])->name('payments.destroy');
+    Route::delete('/konfirmasi-pembayaran-cleanup', [PaymentVerificationController::class, 'cleanupExpired'])->name('payments.cleanup');
 });

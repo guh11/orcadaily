@@ -9,7 +9,9 @@
     <link rel="icon" type="image/jpeg" href="{{ asset('asset/img/LOGO ORCA DAILY.jpg') }}">
 
     <link href="{{ asset('sb-admin/vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet" type="text/css">
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <link href="{{ asset('sb-admin/css/sb-admin-2.min.css') }}" rel="stylesheet">
     <style>
         :root {
@@ -19,27 +21,37 @@
             --orca-mint: #E8F5EE;
             --orca-surface: #F4FBF8;
         }
+
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--orca-surface);
             color: #1F2937;
         }
-        h1, h2, h3, .h3, .sidebar-brand-text {
+
+        h1,
+        h2,
+        h3,
+        .h3,
+        .sidebar-brand-text {
             font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
         }
+
         .sidebar.orca-sidebar {
             background: linear-gradient(180deg, var(--orca-emerald) 0%, var(--orca-emerald-dark) 100%);
         }
+
         @media (min-width: 768px) {
             .sidebar.orca-sidebar:not(.toggled) {
                 width: 265px !important;
                 min-width: 265px !important;
             }
         }
+
         .orca-sidebar .sidebar-brand {
             padding: 1.15rem 1rem;
             height: auto;
         }
+
         .orca-sidebar .sidebar-heading {
             color: #CFEFE0;
             font-size: 0.7rem;
@@ -47,6 +59,7 @@
             padding: 0 1rem;
             margin-top: 0.25rem;
         }
+
         .orca-sidebar .nav-item .nav-link {
             display: flex;
             align-items: center;
@@ -59,6 +72,7 @@
             width: auto !important;
             transition: background-color 0.15s ease, color 0.15s ease;
         }
+
         .orca-sidebar .nav-item .nav-link i {
             width: 20px;
             text-align: center;
@@ -66,53 +80,67 @@
             font-size: 0.9rem;
             flex-shrink: 0;
         }
+
         .orca-sidebar .nav-item .nav-link:hover {
             background-color: rgba(255, 255, 255, 0.08);
             color: #ffffff;
         }
+
         .orca-sidebar .nav-item.active .nav-link {
             background-color: #B8F16E;
             color: #0B3822;
             font-weight: 600;
             border-radius: 12px;
         }
+
         .orca-sidebar .nav-item.active .nav-link i {
             color: #0B3822;
         }
+
         .orca-sidebar hr.sidebar-divider {
             border-top: 1px solid rgba(255, 255, 255, 0.14);
         }
+
         #content-wrapper {
             background-color: var(--orca-surface);
         }
+
         .btn-primary {
             background-color: var(--orca-emerald);
             border-color: var(--orca-emerald);
         }
-        .btn-primary:hover, .btn-primary:focus {
+
+        .btn-primary:hover,
+        .btn-primary:focus {
             background-color: var(--orca-emerald-dark);
             border-color: var(--orca-emerald-dark);
         }
+
         .text-primary {
             color: var(--orca-emerald) !important;
         }
+
         .border-left-primary {
             border-left-color: var(--orca-emerald) !important;
         }
+
         .card {
             border: 1px solid #E5E7EB;
             border-radius: 0.85rem;
         }
+
         .card-header {
             background-color: #ffffff;
             border-bottom: 1px solid #E5E7EB;
             border-top-left-radius: 0.85rem !important;
             border-top-right-radius: 0.85rem !important;
         }
+
         .page-item.active .page-link {
             background-color: var(--orca-emerald);
             border-color: var(--orca-emerald);
         }
+
         .page-link {
             color: var(--orca-emerald);
         }
@@ -125,12 +153,14 @@
 
         <!-- Sidebar -->
         <ul class="navbar-nav orca-sidebar sidebar sidebar-dark accordion" id="accordionSidebar">
-            <a class="sidebar-brand d-flex align-items-center justify-content-start" href="{{ route('admin.dashboard') }}">
+            <a class="sidebar-brand d-flex align-items-center justify-content-start"
+                href="{{ route('admin.dashboard') }}">
                 <img src="{{ asset('asset/img/LOGO ORCA DAILY.jpg') }}" alt="Logo Orca Daily"
                     style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex-shrink: 0;">
                 <div class="sidebar-brand-text mx-2 text-left">
                     Orca Daily
-                    <small class="d-block font-weight-normal" style="font-size: 0.68rem; color: #CFEFE0;">Panel Admin UMKM</small>
+                    <small class="d-block font-weight-normal" style="font-size: 0.68rem; color: #CFEFE0;">Panel Admin
+                        UMKM</small>
                 </div>
             </a>
 
@@ -168,8 +198,8 @@
                     <span>Pesanan &amp; Invoice</span>
                 </a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#">
+            <li class="nav-item {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('admin.payments.index') }}">
                     <i class="fas fa-fw fa-credit-card"></i>
                     <span>Konfirmasi Pembayaran</span>
                 </a>
@@ -226,7 +256,8 @@
 
                     <ul class="navbar-nav ml-auto">
                         <li class="nav-item d-flex align-items-center mr-2">
-                            <a href="{{ route('promo.index') }}" class="btn btn-sm btn-outline-success rounded-pill px-3" target="_blank">
+                            <a href="{{ route('promo.index') }}"
+                                class="btn btn-sm btn-outline-success rounded-pill px-3" target="_blank">
                                 <i class="fas fa-bolt fa-sm mr-1"></i> Halaman Promo
                             </a>
                         </li>
