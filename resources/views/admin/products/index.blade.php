@@ -12,9 +12,14 @@
 
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
     <h1 class="h3 mb-0 text-gray-800">Manajemen Katalog &amp; Kategori</h1>
-    <a class="btn btn-sm btn-outline-success mt-2 mt-sm-0" href="{{ route('products.index') }}" target="_blank">
-        <i class="fas fa-eye fa-sm mr-1"></i> Lihat Katalog User
-    </a>
+    <div>
+        <a class="btn btn-sm btn-success mt-2 mt-sm-0 mr-2" href="{{ route('admin.categories.index') }}">
+            <i class="fas fa-tags fa-sm mr-1"></i> Kelola Kategori
+        </a>
+        <a class="btn btn-sm btn-outline-success mt-2 mt-sm-0" href="{{ route('products.index') }}" target="_blank">
+            <i class="fas fa-eye fa-sm mr-1"></i> Lihat Katalog User
+        </a>
+    </div>
 </div>
 
 @if(session('success'))
@@ -132,12 +137,12 @@
                     </div>
                     <div class="form-group">
                         <label class="font-weight-bold">Kategori Produk</label>
-                        <input type="text" name="category_name" list="categoryOptions" class="form-control" value="{{ old('category_name') }}" placeholder="Contoh: Makanan" required>
-                        <datalist id="categoryOptions">
-                            @foreach($categories as $cat)
-                                <option value="{{ $cat }}">
+                        <select name="category_name" class="form-control" required>
+                            <option value="" disabled {{ old('category_name') ? '' : 'selected' }}>Pilih kategori</option>
+                            @foreach($categoryOptions as $opt)
+                                <option value="{{ $opt }}" {{ old('category_name') === $opt ? 'selected' : '' }}>{{ $opt }}</option>
                             @endforeach
-                        </datalist>
+                        </select>
                     </div>
                     <div class="form-row">
                         <div class="form-group col-6">
@@ -248,7 +253,11 @@
                         </div>
                         <div class="form-group">
                             <label class="font-weight-bold">Kategori Produk</label>
-                            <input type="text" name="category_name" class="form-control" value="{{ $item->category_name }}" required>
+                            <select name="category_name" class="form-control" required>
+                                @foreach($categoryOptions as $opt)
+                                    <option value="{{ $opt }}" {{ strcasecmp($item->category_name, $opt) === 0 ? 'selected' : '' }}>{{ $opt }}</option>
+                                @endforeach
+                            </select>
                         </div>
                         <div class="form-row">
                             <div class="form-group col-6">

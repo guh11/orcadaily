@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Products;
 use Illuminate\Http\Request;
+use App\Models\Category;
+use Illuminate\Validation\Rule;
 
 class ProductsController extends Controller
 {
@@ -37,20 +39,24 @@ class ProductsController extends Controller
     {
         $products = Products::orderBy('id', 'desc')->get();
         $categories = $products->pluck('category_name')->filter()->unique()->values();
+        $categoryOptions = Category::orderBy('name')->pluck('name');
 
-        return view('admin.products.index', compact('products', 'categories'));
+        return view('admin.products.index', compact('products', 'categories', 'categoryOptions'));
+
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'category_name' => 'required|string|max:100',
+            'category_name' => ['required', Rule::in(Category::pluck('name')->all())],
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'weight_gram' => 'nullable|integer|min:0',
             'description' => 'nullable|string',
             'image_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
+        ], [
+            'category_name.in' => 'Kategori tidak valid. Pilih dari daftar kategori.',
         ]);
 
         $imagePath = 'img';
@@ -77,12 +83,14 @@ class ProductsController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'category_name' => 'required|string|max:100',
+            'category_name' => ['required', Rule::in(Category::pluck('name')->all())],
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'weight_gram' => 'nullable|integer|min:0',
             'description' => 'nullable|string',
             'image_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
+        ], [
+            'category_name.in' => 'Kategori tidak valid. Pilih dari daftar kategori.',
         ]);
 
         $imagePath = $products->image;
@@ -99,7 +107,7 @@ class ProductsController extends Controller
             'description' => $validated['description'] ?? $products->description,
             'image' => $imagePath,
         ]);
-
+        
         return redirect()->route('admin.products.index')->with('success', 'Produk berhasil diperbarui.');
     }
 
