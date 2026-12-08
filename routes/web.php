@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\OrderManagementController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\Admin\PromotionController;
@@ -81,6 +82,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/products', [ProductsController::class, 'adminIndex'])->name('products.index');
     Route::resource('products', ProductsController::class)->only(['store', 'update', 'destroy']);
+    Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
 });
 
 // ===== Promo, Voucher & Ulasan (Tiyara) =====

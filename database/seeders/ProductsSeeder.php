@@ -80,5 +80,12 @@ class ProductsSeeder extends Seeder
                 'image' => 'asset/img/SAMBAL TERASI.jpg',
             ],
         ]);
+        foreach (DB::table('products')->distinct()->pluck('category_name') as $name) {
+            DB::table('categories')->insertOrIgnore([
+                'name' => $name,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
     }
 } 
