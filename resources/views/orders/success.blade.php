@@ -8,7 +8,8 @@
     <h3 class="mt-3">Pesanan Berhasil Dibuat!</h3>
     <p class="text-muted">Simpan nomor invoice ini untuk melacak pesananmu:</p>
     <div class="display-6 fw-bold my-3">{{ $invoice }}</div>
-    <a href="/lacak-pesanan?invoice={{ $invoice }}" class="btn btn-primary rounded-pill px-4">Lacak Pesanan</a>
+    <a href="{{ route('payment.confirm', ['invoice' => $invoice]) }}" class="btn btn-success rounded-pill px-4">Bayar Sekarang</a>
+    <a href="/lacak-pesanan?invoice={{ $invoice }}" class="btn btn-outline-primary rounded-pill px-4">Lacak Pesanan</a>
     <a href="/checkout" class="btn btn-outline-secondary rounded-pill px-4">Pesan Lagi</a>
 </div>
 
