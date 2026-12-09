@@ -396,7 +396,7 @@ class OrderController extends Controller
 
         return view('orders.success', ['invoice' => session('invoice')]);
     }
-        public function track(Request $request)
+    public function track(Request $request)
     {
         $order = null;
         $searched = false;
@@ -405,13 +405,27 @@ class OrderController extends Controller
             $searched = true;
 
             // Harus cocok dua-duanya: invoice + No. HP
-            $order = Order::with('items.product')
+            $order = Order::with(['items.product', 'payment'])
                 ->where('invoice_number', strtoupper(trim($request->invoice)))
                 ->where('customer_phone', trim($request->phone))
                 ->first();
         }
 
-        return view('orders.track', compact('order', 'searched'));
+        $myOrders = collect();
+        if (auth()->check()) {
+            $user = auth()->user();
+            $myOrders = Order::with(['items.product', 'payment'])
+                ->where(function ($query) use ($user) {
+                    $query->where('user_id', $user->id);
+                    if (! empty($user->email)) {
+                        $query->orWhere('customer_email', $user->email);
+                    }
+                })
+                ->latest()
+                ->get();
+        }
+
+        return view('orders.track', compact('order', 'searched', 'myOrders'));
     }
 
     public function cancel(Request $request, Order $order)

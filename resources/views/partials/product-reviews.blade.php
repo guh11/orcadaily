@@ -26,7 +26,7 @@
         </div>
       </div>
 
-      <ul class="flex flex-col gap-2">
+      <ul class="flex flex-col gap-2 list-unstyled ps-0 pl-0 mb-0">
         @foreach ($summary['distribution'] as $star => $count)
           <li class="flex items-center gap-3 tabular-nums">
             <span class="font-label text-label-md text-on-surface w-9">{{ $star }} &#9733;</span>
@@ -91,34 +91,43 @@
           Belum ada ulasan. Jadilah yang pertama mengulas produk ini.
         </div>
       @else
-        <ul class="flex flex-col gap-gutter-md">
-          @foreach ($reviews as $review)
-            <li class="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg shadow-sm flex flex-col gap-3">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container font-label text-label-lg flex items-center justify-center shrink-0">
-                    {{ $review->initials }}
-                  </div>
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <strong class="font-title text-title-md text-on-surface">{{ $review->user->name }}</strong>
-                      @if (auth()->id() === $review->user_id)
-                        <span class="bg-frost-mint text-on-frost-mint px-2.5 py-0.5 rounded-full font-label text-label-sm">Ulasanmu</span>
-                      @endif
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-2 pb-gutter-sm border-b border-outline-variant">
+            <h3 class="font-headline text-title-md text-on-surface">Daftar Ulasan Pembeli</h3>
+            <span class="bg-primary-container text-on-primary-container px-3 py-1 rounded-full font-label text-label-sm tabular-nums">
+              {{ $total }} ulasan
+            </span>
+          </div>
+
+          <ul class="orca-reviews-scroll flex flex-col gap-3 list-unstyled ps-0 pl-0 mb-0" aria-label="Daftar ulasan produk">
+            @foreach ($reviews as $review)
+              <li class="bg-surface/70 border border-outline-variant rounded-xl p-4 flex flex-col gap-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container font-label text-label-lg flex items-center justify-center shrink-0">
+                      {{ $review->initials }}
                     </div>
-                    <span class="font-body text-label-md text-on-surface-variant">{{ $review->created_at->locale('id')->translatedFormat('d M Y') }}</span>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <strong class="font-title text-title-md text-on-surface">{{ $review->user->name }}</strong>
+                        @if (auth()->id() === $review->user_id)
+                          <span class="bg-frost-mint text-on-frost-mint px-2.5 py-0.5 rounded-full font-label text-label-sm">Ulasanmu</span>
+                        @endif
+                      </div>
+                      <span class="font-body text-label-md text-on-surface-variant">{{ $review->created_at->locale('id')->translatedFormat('d M Y') }}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center text-star" aria-label="{{ $review->rating }} dari 5 bintang">
+                    @for ($i = 1; $i <= 5; $i++)
+                      <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' {{ $i <= $review->rating ? 1 : 0 }};" aria-hidden="true">star</span>
+                    @endfor
                   </div>
                 </div>
-                <div class="flex items-center text-star" aria-label="{{ $review->rating }} dari 5 bintang">
-                  @for ($i = 1; $i <= 5; $i++)
-                    <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' {{ $i <= $review->rating ? 1 : 0 }};" aria-hidden="true">star</span>
-                  @endfor
-                </div>
-              </div>
-              <p class="font-body text-body-md text-on-surface-variant break-words">{{ $review->comment }}</p>
-            </li>
-          @endforeach
-        </ul>
+                <p class="font-body text-body-md text-on-surface-variant break-words mb-0">{{ $review->comment }}</p>
+              </li>
+            @endforeach
+          </ul>
+        </div>
       @endif
     </div>
   </div>

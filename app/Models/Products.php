@@ -5,17 +5,34 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Products extends Model 
-{ 
-    // Nama tabel yang diwakili Model ini 
-    protected $table = 'products'; 
- 
-    // Kolom yang boleh diisi lewat kode 
-    protected $fillable = ['category_name', 'name', 'description', 'price', 'stock', 'weight_gram', 'image']; 
+class Products extends Model
+{
+    protected $table = 'products';
+
+    protected $fillable = [
+        'category_name',
+        'name',
+        'description',
+        'price',
+        'stock',
+        'weight_gram',
+        'image',
+        'is_active',
+    ];
 
     public function promotions(): HasMany
     {
         return $this->hasMany(Promotion::class, 'product_id');
+    }
+
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class, 'product_id');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class, 'product_id');
     }
 
     public function activePromotion(int $qty = 1): ?Promotion
@@ -48,6 +65,21 @@ class Products extends Model
             return asset('asset/img/POSTER.jpg');
         }
 
-        return asset('asset/img/lOGO ORCA DAILY.jpg');
+        return asset('asset/img/LOGO ORCA DAILY.jpg');
+    }
+
+    public function getImageFocusClassAttribute(): string
+    {
+        $raw = strtolower((string) $this->image);
+
+        if (str_contains($raw, 'sambal bawang')) {
+            return 'orca-product-img--sambal-bawang';
+        }
+
+        if (str_contains($raw, 'sambal terasi')) {
+            return 'orca-product-img--sambal-terasi';
+        }
+
+        return '';
     }
 } 
