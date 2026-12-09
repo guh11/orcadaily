@@ -11,20 +11,28 @@ class ProductsController extends Controller
 {
     public function index(Request $request)
     {
-        $q = $request->input('q');
+        $search = $request->input('q');
 
         $products = Products::query()
-            ->when($q, function ($query, $q) {
-                $query->where(function ($sub) use ($q) {
-                    $sub->where('name', 'LIKE', "%{$q}%")
-                        ->orWhere('category_name', 'LIKE', "%{$q}%")
-                        ->orWhere('description', 'LIKE', "%{$q}%");
+            ->when($search, function ($query, $search) {
+                $query->where(function ($sub) use ($search) {
+                    $sub->where('name', 'LIKE', "%{$search}%")
+                        ->orWhere('category_name', 'LIKE', "%{$search}%")
+                        ->orWhere('description', 'LIKE', "%{$search}%");
                 });
             })
             ->latest()
             ->get();
 
-        return view('products.index', compact('products', 'q'));
+        $categories = Products::query()
+            ->whereNotNull('category_name')
+            ->pluck('category_name')
+            ->map(fn ($name) => trim((string) $name))
+            ->filter()
+            ->unique(fn ($name) => strtolower($name))
+            ->values();
+
+        return view('products.index', compact('products', 'search', 'categories'));
     }
 
     public function show($id)

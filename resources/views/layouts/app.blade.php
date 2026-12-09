@@ -10,23 +10,7 @@
   <meta name="cart-sync-url" content="{{ route('cart.sync') }}">
   <link rel="icon" type="image/jpeg" href="{{ asset('asset/img/LOGO ORCA DAILY.jpg') }}">
 
-  @if (request()->routeIs('orders.*'))
-    <link rel="stylesheet" href="{{ asset('assets/css/vendor/bootstrap.min.css') }}">
-    <style>
-      :root {
-        --bs-primary: #0F5132;
-        --bs-primary-rgb: 15, 81, 50;
-      }
-      .btn-primary {
-        --bs-btn-bg: #0F5132;
-        --bs-btn-border-color: #0F5132;
-        --bs-btn-hover-bg: #0B3B24;
-        --bs-btn-hover-border-color: #0B3B24;
-        --bs-btn-active-bg: #0B3B24;
-        --bs-btn-active-border-color: #0B3B24;
-      }
-    </style>
-  @endif
+  <link rel="stylesheet" href="{{ asset('assets/css/vendor/bootstrap.min.css') }}">
 
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script>
@@ -128,14 +112,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="{{ asset('asset/css/orca-store.css') }}">
+  <link rel="stylesheet" href="{{ asset('asset/css/orca-store.css') }}?v={{ filemtime(public_path('asset/css/orca-store.css')) }}">
   @stack('styles')
 </head>
 <body class="bg-surface text-on-surface font-body antialiased overflow-x-hidden">
   <div class="min-h-screen flex flex-col">
     @include('partials.customer-header')
 
-    @if (request()->routeIs('orders.*'))
+    @if (request()->routeIs('orders.checkout', 'orders.success'))
       <main class="container py-5 flex-1">
         @yield('content')
       </main>
@@ -146,7 +130,8 @@
     @include('partials.customer-footer')
   </div>
 
-  <script src="{{ asset('asset/js/orca-store.js') }}"></script>
+  <script src="{{ asset('assets/js/vendor/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ asset('asset/js/orca-store.js') }}?v={{ filemtime(public_path('asset/js/orca-store.js')) }}"></script>
   @stack('scripts')
 </body>
 </html>

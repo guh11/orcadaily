@@ -1,34 +1,35 @@
-<footer class="bg-primary-dark text-on-primary-dark pt-section overflow-hidden mt-auto">
-  <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 md:grid-cols-4 gap-gutter-xl pb-gutter-xl">
-    <div class="md:col-span-2 flex flex-col gap-gutter-sm">
-      <a href="{{ route('home') }}" class="inline-flex items-center gap-3 w-fit">
-        <img src="{{ asset('asset/img/LOGO ORCA DAILY.jpg') }}" alt="Logo Orca Daily"
-          style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0;"
-          class="border border-white/20">
-        <span class="font-headline text-headline-md text-lime-fresh">Orca Daily</span>
-      </a>
-      <p class="font-body text-body-md text-on-primary-dark/80 max-w-md">
-        UMKM Lauk &amp; Makanan Frozen Food Praktis di Batam. Segar dari freezer, hangat di meja makan keluarga dalam 5 menit.
+<footer class="bg-primary-dark text-on-primary-dark border-t border-white/10 mt-auto">
+  <div class="max-w-7xl mx-auto px-gutter-lg pt-10 pb-8">
+    <div class="flex flex-col md:flex-row md:items-start justify-between gap-8 pb-8 border-b border-on-primary-dark/15">
+      <div class="flex flex-col gap-3 max-w-lg">
+        <div class="inline-flex items-center gap-3 w-fit">
+          <img src="{{ asset('asset/img/LOGO ORCA DAILY.jpg') }}" alt="Logo Orca Daily"
+            style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; flex-shrink: 0;"
+            class="border border-white/20 shadow-sm">
+          <span class="font-headline text-headline-md text-lime-fresh">Orca Daily</span>
+        </div>
+        <p class="font-body text-body-md text-on-primary-dark/80 mb-0 leading-relaxed">
+          UMKM Lauk &amp; Makanan Frozen Food Praktis di Batam. Segar dari freezer, hangat di meja makan keluarga dalam 5 menit.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-1.5 md:text-right">
+        <span class="font-label text-label-sm uppercase tracking-wider text-lime-fresh">Kontak &amp; Lokasi</span>
+        <p class="font-body text-body-md text-on-primary-dark/85 mb-0">Jl. Raja Ali Haji, Sungai Jodoh, Batam</p>
+        <p class="font-body text-body-md text-on-primary-dark/85 tabular-nums mb-0">WhatsApp: +62 812-7000-4521</p>
+      </div>
+    </div>
+
+    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="font-body text-body-md text-on-primary-dark/70 mb-0">
+        &copy; {{ date('Y') }} Orca Daily Batam. Seluruh hak cipta dilindungi.
       </p>
+      <ul class="flex flex-wrap items-center gap-2 list-none m-0 p-0" aria-label="Metode pembayaran">
+        <li class="font-label text-label-sm bg-white/10 border border-white/15 text-frost-mint px-3 py-1 rounded-md">QRIS</li>
+        <li class="font-label text-label-sm bg-white/10 border border-white/15 text-frost-mint px-3 py-1 rounded-md">BCA</li>
+        <li class="font-label text-label-sm bg-white/10 border border-white/15 text-frost-mint px-3 py-1 rounded-md">Mandiri</li>
+      </ul>
     </div>
-    <div class="flex flex-col gap-gutter-sm">
-      <h3 class="font-title text-title-md">Navigasi</h3>
-      <a href="{{ route('home') }}" class="font-body text-body-md text-on-primary-dark/80 hover:text-lime-fresh">Beranda</a>
-      <a href="{{ route('products.index') }}" class="font-body text-body-md text-on-primary-dark/80 hover:text-lime-fresh">Katalog Menu</a>
-      <a href="{{ route('promo.index') }}" class="font-body text-body-md text-on-primary-dark/80 hover:text-lime-fresh">Promo &amp; Voucher</a>
-      <a href="{{ route('orders.checkout') }}" class="font-body text-body-md text-on-primary-dark/80 hover:text-lime-fresh">Checkout</a>
-      <a href="{{ route('orders.track') }}" class="font-body text-body-md text-on-primary-dark/80 hover:text-lime-fresh">Lacak Pesanan</a>
-      <a href="{{ route('home') }}#konfirmasi" class="font-body text-body-md text-on-primary-dark/80 hover:text-lime-fresh">Konfirmasi Bayar</a>
-    </div>
-    <div class="flex flex-col gap-gutter-sm">
-      <h3 class="font-title text-title-md">Batam &amp; Pembayaran</h3>
-      <p class="font-body text-body-md text-on-primary-dark/80">Jl. Raja Ali Haji, Sungai Jodoh, Batam</p>
-      <p class="font-body text-body-md text-on-primary-dark/80 tabular-nums">WA: +62 812-7000-4521</p>
-      <span class="inline-block w-fit font-label text-label-sm bg-primary text-frost-mint px-gutter-sm py-gutter-xs rounded">QRIS &bull; BCA &bull; Mandiri</span>
-    </div>
-  </div>
-  <div class="max-w-7xl mx-auto px-gutter-lg pt-gutter-md border-t border-on-primary-dark/15 text-center">
-    <p class="font-display footer-giant-mark text-frost-mint/45 select-none">ORCA DAILY</p>
   </div>
 </footer>
 

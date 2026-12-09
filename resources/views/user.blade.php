@@ -20,7 +20,19 @@
             ? asset('asset/img/POSTER.jpg')
             : asset('asset/img/LOGO ORCA DAILY.jpg');
     };
-    $categories = $products->pluck('category_name')->filter()->unique()->values();
+    $categories = $products->pluck('category_name')->filter()->unique(fn ($c) => strtolower($c))->values();
+    $sambalFocusClass = function ($path) {
+        $raw = strtolower((string) $path);
+        if (str_contains($raw, 'sambal bawang')) return 'orca-product-img--sambal-bawang';
+        if (str_contains($raw, 'sambal terasi')) return 'orca-product-img--sambal-terasi';
+        return '';
+    };
+    $spotPositions = [
+        'top: 28%; left: 18%;',
+        'top: 52%; left: 8%; animation-delay: 0.8s;',
+        'top: 44%; right: 6%; animation-delay: 1.5s;',
+    ];
+    $heroSpots = $products->unique('name')->take(3)->values();
   @endphp
 
   <main class="flex-1 -mt-20">
@@ -90,26 +102,14 @@
             <span class="font-headline text-sm font-bold">Hemat s/d 35%</span>
           </a>
 
-          <a href="{{ route('products.index', ['q' => 'Ampela']) }}"
-            style="top: 28%; left: 18%;"
-            class="inline-flex items-center gap-2 absolute hero-hotspot text-white hover:border-[#9AE66E] px-3.5 py-1.5 text-xs font-label shadow-lg transition-colors">
-            <span class="w-2 h-2 rounded-full bg-[#9AE66E] shrink-0" aria-hidden="true"></span>
-            <span>Hati Ampela Bumbu Kuning, Rp 25.000</span>
-          </a>
-
-          <a href="{{ route('products.index', ['q' => 'Ayam']) }}"
-            style="top: 52%; left: 8%; animation-delay: 0.8s;"
-            class="inline-flex items-center gap-2 absolute hero-hotspot text-white hover:border-[#9AE66E] px-3.5 py-1.5 text-xs font-label shadow-lg transition-colors">
-            <span class="w-2 h-2 rounded-full bg-[#9AE66E] shrink-0" aria-hidden="true"></span>
-            <span>Ayam Ungkep Lengkuas, Rp 38.000</span>
-          </a>
-
-          <a href="{{ route('products.index', ['q' => 'Ceker']) }}"
-            style="top: 44%; right: 6%; animation-delay: 1.5s;"
-            class="inline-flex items-center gap-2 absolute hero-hotspot text-white hover:border-[#9AE66E] px-3.5 py-1.5 text-xs font-label shadow-lg transition-colors">
-            <span class="w-2 h-2 rounded-full bg-[#9AE66E] shrink-0" aria-hidden="true"></span>
-            <span>Ceker Pedas Daun Jeruk, Rp 24.000</span>
-          </a>
+          @foreach ($heroSpots as $idx => $spot)
+            <a href="{{ route('products.show', $spot->id) }}"
+              style="{{ $spotPositions[$idx] ?? 'top: 30%; left: 15%;' }}"
+              class="inline-flex items-center gap-2 absolute hero-hotspot text-white hover:border-[#9AE66E] px-3.5 py-1.5 text-xs font-label shadow-lg transition-colors">
+              <span class="w-2 h-2 rounded-full bg-[#9AE66E] shrink-0" aria-hidden="true"></span>
+              <span>{{ $spot->name }}, {{ $rupiah($spot->price) }}</span>
+            </a>
+          @endforeach
 
           <div style="bottom: 20px; right: 24px; width: 76px; height: 76px;"
             class="flex absolute rounded-full bg-[#B8F26B] text-[#0B3B24] shadow-xl items-center justify-center select-none pointer-events-none" aria-hidden="true">
@@ -211,20 +211,22 @@
           Belum ada produk di katalog saat ini.
         </div>
       @else
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
           @foreach ($products->take(8) as $product)
             @php
               $img = $resolveImg($product->image ?? null);
+              $focusCls = $sambalFocusClass($product->image ?? '');
             @endphp
-            <article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-surface-enter flex flex-col">
-              <a href="{{ route('products.show', $product->id) }}" class="aspect-square overflow-hidden bg-surface-container-low relative block">
-                <img src="{{ $img }}" alt="{{ $product->name }}" loading="lazy" class="w-full h-full object-cover">
-                <span class="absolute top-3 left-3 bg-surface-container-lowest/95 text-primary px-2.5 py-1 rounded-full font-label text-label-sm border border-outline-variant">
-                  {{ $product->category_name ?? 'Menu' }}
+            <article class="group bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-surface-enter flex flex-col">
+              <a href="{{ route('products.show', $product->id) }}" class="orca-product-media">
+                <img src="{{ $img }}" alt="{{ $product->name }}" loading="lazy"
+                  class="orca-product-img {{ $focusCls }}">
+                <span class="absolute top-3 left-3 bg-surface-container-lowest/95 text-primary px-2.5 py-1 rounded-full font-label text-label-sm border border-outline-variant shadow-sm">
+                  {{ ucfirst($product->category_name ?? 'Menu') }}
                 </span>
               </a>
-              <div class="p-gutter-md flex flex-col gap-gutter-xs flex-1">
-                <h3 class="font-title text-title-md text-on-surface">
+              <div class="p-gutter-md flex flex-col gap-1.5 flex-1">
+                <h3 class="font-title text-title-md text-on-surface line-clamp-1">
                   <a href="{{ route('products.show', $product->id) }}" class="hover:text-primary">{{ $product->name }}</a>
                 </h3>
                 <p class="font-body text-body-md text-on-surface-variant line-clamp-2">
@@ -234,8 +236,9 @@
                   <span class="font-headline text-title-lg text-primary tabular-nums">{{ $rupiah($product->price) }}</span>
                   <button type="button"
                     data-add-to-cart data-id="prod-{{ $product->id }}" data-name="{{ $product->name }}"
-                    data-price="{{ $product->price }}" data-img="{{ $img }}"
-                    class="bg-primary text-on-primary hover:bg-primary-dark rounded-full px-gutter-md py-2 font-label text-label-md transition-colors">
+                    data-price="{{ (float) $product->price }}" data-img="{{ $img }}"
+                    @disabled(($product->stock ?? 1) <= 0)
+                    class="bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 rounded-full px-gutter-md py-2 font-label text-label-md transition-colors">
                     + Keranjang
                   </button>
                 </div>

@@ -21,23 +21,23 @@
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
       <div class="lg:col-span-5">
-        <div class="relative rounded-xl overflow-hidden bg-surface-container-lowest border border-outline-variant shadow-sm aspect-square">
-          <img src="{{ $imgUrl }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+        <div class="orca-product-media rounded-xl bg-surface-container-lowest border border-outline-variant shadow-sm">
+          <img src="{{ $imgUrl }}" alt="{{ $product->name }}"
+            class="orca-product-img {{ $product->image_focus_class }}">
           @if ($product->stock > 5)
-            <span class="absolute top-4 left-4 bg-primary text-on-primary px-3 py-1 rounded-full font-label text-label-sm">Stok Aman</span>
+            <span class="absolute top-4 left-4 bg-primary text-on-primary px-3 py-1 rounded-full font-label text-label-sm shadow-sm">Stok Aman</span>
           @elseif ($product->stock > 0)
-            <span class="absolute top-4 left-4 bg-promo-accent text-on-promo-accent px-3 py-1 rounded-full font-label text-label-sm">Stok Menipis</span>
+            <span class="absolute top-4 left-4 bg-promo-accent text-on-promo-accent px-3 py-1 rounded-full font-label text-label-sm shadow-sm">Stok Menipis</span>
           @else
-            <span class="absolute top-4 left-4 bg-error text-on-error px-3 py-1 rounded-full font-label text-label-sm">Stok Habis</span>
+            <span class="absolute top-4 left-4 bg-error text-on-error px-3 py-1 rounded-full font-label text-label-sm shadow-sm">Stok Habis</span>
           @endif
         </div>
       </div>
 
       <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg sm:p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="bg-primary-container text-on-primary-container px-3 py-1 rounded-full font-label text-label-sm">{{ $catName }}</span>
-          <span class="font-label text-label-sm text-on-surface-variant">SKU #{{ $product->id }}</span>
-          <span class="font-label text-label-sm text-on-surface-variant">&bull; Berat {{ $product->weight_gram ?? 0 }}gr</span>
+          <span class="bg-primary-container text-on-primary-container px-3 py-1 rounded-full font-label text-label-sm">{{ ucfirst($catName) }}</span>
+          <span class="font-label text-label-sm text-on-surface-variant">Berat {{ $product->weight_gram ?? 0 }}gr</span>
         </div>
 
         <h1 class="font-display text-headline-lg text-on-surface">{{ $product->name }}</h1>
@@ -112,26 +112,22 @@
               </thead>
               <tbody class="divide-y divide-outline-variant font-body text-body-md">
                 <tr class="bg-surface-container-lowest">
-                  <th scope="row" class="px-4 py-3 font-label text-on-surface-variant">ID Produk</th>
-                  <td class="px-4 py-3 font-semibold text-on-surface tabular-nums">#{{ $product->id }}</td>
-                </tr>
-                <tr class="bg-surface-container-low/30">
                   <th scope="row" class="px-4 py-3 font-label text-on-surface-variant">Nama Produk</th>
                   <td class="px-4 py-3 font-semibold text-on-surface">{{ $product->name }}</td>
                 </tr>
-                <tr class="bg-surface-container-lowest">
-                  <th scope="row" class="px-4 py-3 font-label text-on-surface-variant">Kategori</th>
-                  <td class="px-4 py-3 font-semibold text-on-surface">{{ $catName }}</td>
-                </tr>
                 <tr class="bg-surface-container-low/30">
+                  <th scope="row" class="px-4 py-3 font-label text-on-surface-variant">Kategori</th>
+                  <td class="px-4 py-3 font-semibold text-on-surface">{{ ucfirst($catName) }}</td>
+                </tr>
+                <tr class="bg-surface-container-lowest">
                   <th scope="row" class="px-4 py-3 font-label text-on-surface-variant">Harga Satuan</th>
                   <td class="px-4 py-3 font-semibold text-primary tabular-nums">{{ $rupiah($product->price) }}</td>
                 </tr>
-                <tr class="bg-surface-container-lowest">
+                <tr class="bg-surface-container-low/30">
                   <th scope="row" class="px-4 py-3 font-label text-on-surface-variant">Stok Tersedia</th>
                   <td class="px-4 py-3 font-semibold text-on-surface tabular-nums">{{ $product->stock }} unit</td>
                 </tr>
-                <tr class="bg-surface-container-low/30">
+                <tr class="bg-surface-container-lowest">
                   <th scope="row" class="px-4 py-3 font-label text-on-surface-variant">Berat Bersih</th>
                   <td class="px-4 py-3 font-semibold text-on-surface tabular-nums">{{ $product->weight_gram ?? 0 }} g</td>
                 </tr>
@@ -151,22 +147,24 @@
           <h2 id="rel-h" class="font-headline text-headline-lg text-on-surface mt-1">Mungkin Kamu Juga Perlu</h2>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
           @foreach ($relatedProducts as $rel)
-            <article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:-translate-y-1 transition-transform duration-surface-enter flex flex-col">
-              <a href="{{ route('products.show', $rel->id) }}" class="aspect-square overflow-hidden bg-surface-container-low relative block">
-                <img src="{{ $rel->image_url }}" alt="{{ $rel->name }}" loading="lazy" class="w-full h-full object-cover">
+            <article class="group bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:-translate-y-1 transition-transform duration-surface-enter flex flex-col">
+              <a href="{{ route('products.show', $rel->id) }}" class="orca-product-media">
+                <img src="{{ $rel->image_url }}" alt="{{ $rel->name }}" loading="lazy"
+                  class="orca-product-img {{ $rel->image_focus_class }}">
               </a>
-              <div class="p-gutter-md flex flex-col gap-gutter-xs flex-1">
-                <h3 class="font-title text-title-md text-on-surface">
+              <div class="p-gutter-md flex flex-col gap-1.5 flex-1">
+                <h3 class="font-title text-title-md text-on-surface line-clamp-1">
                   <a href="{{ route('products.show', $rel->id) }}" class="hover:text-primary">{{ $rel->name }}</a>
                 </h3>
                 <div class="mt-auto pt-gutter-sm flex items-center justify-between gap-2">
                   <span class="font-headline text-title-lg text-primary tabular-nums">{{ $rupiah($rel->price) }}</span>
                   <button type="button"
                     data-add-to-cart data-id="prod-{{ $rel->id }}" data-name="{{ $rel->name }}"
-                    data-price="{{ $rel->price }}" data-img="{{ $rel->image_url }}"
-                    class="bg-primary text-on-primary hover:bg-primary-dark rounded-full px-gutter-md py-2 font-label text-label-md">
+                    data-price="{{ (float) $rel->price }}" data-img="{{ $rel->image_url }}"
+                    @disabled($rel->stock <= 0)
+                    class="bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 rounded-full px-gutter-md py-2 font-label text-label-md transition-colors">
                     + Keranjang
                   </button>
                 </div>
