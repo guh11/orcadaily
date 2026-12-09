@@ -99,14 +99,20 @@
                 <div class="pay-head"><i class="bi bi-wallet2"></i> Cara Bayar</div>
                 <div class="pay-body">
                     <div class="method-tabs">
-                        <label><input type="radio" name="tab_method" value="bank_transfer" @checked($selected !== 'qris')><span>Transfer Bank</span></label>
+                        <label><input type="radio" name="tab_method" value="bca" @checked($selected !== 'qris')><span>BCA</span></label>
+                        <label><input type="radio" name="tab_method" value="mandiri"><span>Mandiri</span></label>
                         <label><input type="radio" name="tab_method" value="qris" @checked($selected === 'qris')><span>QRIS</span></label>
                     </div>
 
                     {{-- CONTOH: ganti dengan data asli sebelum final --}}
-                    <div id="dest-bank" class="dest-box">
+                                       <div id="dest-bca" class="dest-box">
                         <div class="pay-note">Bank BCA (data contoh)</div>
                         <div class="dest-number">12345678</div>
+                        <div class="pay-note">a.n. Orca Daily (contoh)</div>
+                    </div>
+                    <div id="dest-mandiri" class="dest-box" style="display:none">
+                        <div class="pay-note">Bank Mandiri (data contoh)</div>
+                        <div class="dest-number">87654321</div>
                         <div class="pay-note">a.n. Orca Daily (contoh)</div>
                     </div>
                     <div id="dest-qris" class="dest-box text-center" style="display:none">
@@ -174,18 +180,21 @@
 <script>
     (function () {
         const tabs = document.querySelectorAll('input[name="tab_method"]');
-        const bank = document.getElementById('dest-bank');
+                const bca = document.getElementById('dest-bca');
+        const mandiri = document.getElementById('dest-mandiri');
         const qris = document.getElementById('dest-qris');
         const select = document.getElementById('payment_method');
 
         function show(v) {
-            bank.style.display = v === 'qris' ? 'none' : 'block';
+            bca.style.display = v === 'bca' ? 'block' : 'none';
+            mandiri.style.display = v === 'mandiri' ? 'block' : 'none';
             qris.style.display = v === 'qris' ? 'block' : 'none';
-            if (select) select.value = v;
+            // controller hanya menerima bank_transfer atau qris
+            if (select) select.value = v === 'qris' ? 'qris' : 'bank_transfer';
         }
         tabs.forEach(t => t.addEventListener('change', () => show(t.value)));
         const checked = document.querySelector('input[name="tab_method"]:checked');
-        show(checked ? checked.value : 'bank_transfer');
+        show(checked ? checked.value : 'bca');
 
         const file = document.getElementById('payment_proof');
         const prev = document.getElementById('proof-preview');
