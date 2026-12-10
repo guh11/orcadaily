@@ -12,34 +12,17 @@
 
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
     <h1 class="h3 mb-0 text-gray-800">Manajemen Katalog &amp; Kategori</h1>
-    <div>
-        <a class="btn btn-sm btn-success mt-2 mt-sm-0 mr-2" href="{{ route('admin.categories.index') }}">
+    <div class="mt-2 mt-sm-0 d-flex flex-wrap" style="gap: 8px;">
+        <a class="btn btn-sm btn-primary shadow-sm" href="{{ route('admin.categories.index') }}">
             <i class="fas fa-tags fa-sm mr-1"></i> Kelola Kategori
         </a>
-        <a class="btn btn-sm btn-outline-success mt-2 mt-sm-0" href="{{ route('products.index') }}" target="_blank">
+        <a class="btn btn-sm btn-outline-success" href="{{ route('products.index') }}" target="_blank">
             <i class="fas fa-eye fa-sm mr-1"></i> Lihat Katalog User
         </a>
     </div>
 </div>
 
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        {{ session('success') }}
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-@endif
-
-@if($errors->any())
-    <div class="alert alert-danger" role="alert">
-        <ul class="mb-0">
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
+@include('admin.partials.alerts')
 
 <div class="row">
     <div class="col-xl-3 col-md-6 mb-4">
@@ -113,7 +96,7 @@
     </div>
     <div class="card-body">
         @forelse($categories as $cat)
-            <span class="badge px-3 py-2 mr-2 mb-2 text-white" style="background-color: #0F5132; font-size: 0.85rem;">
+            <span class="badge badge-success mr-2 mb-2" style="font-size: 0.82rem;">
                 {{ $cat }} ({{ $products->where('category_name', $cat)->count() }} produk)
             </span>
         @empty
@@ -197,7 +180,7 @@
                             @forelse($products as $item)
                                 <tr>
                                     <td>
-                                        <img src="{{ $item->image_url }}" alt="{{ $item->name }}" width="45" height="45" style="object-fit: cover; border-radius: 6px;">
+                                        <img src="{{ $item->image_url }}" alt="{{ $item->name }}" class="proof-thumb">
                                     </td>
                                     <td>
                                         <div class="font-weight-bold text-gray-800">{{ $item->name }}</div>

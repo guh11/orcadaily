@@ -47,7 +47,7 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('asset/css/orca-store.css') }}">
+  <link rel="stylesheet" href="{{ asset('asset/css/orca-store.css') }}?v={{ filemtime(public_path('asset/css/orca-store.css')) }}">
 </head>
 <body class="bg-surface-container-lowest text-on-surface font-body antialiased">
   <main class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
@@ -67,8 +67,8 @@
         </div>
 
         <div class="grid grid-cols-2 bg-frost-mint/60 p-gutter-xs rounded-full">
-          <a href="{{ route('login') }}" class="text-center text-on-surface hover:text-primary rounded-full py-gutter-sm font-label text-xs font-semibold">Masuk</a>
-          <a href="{{ route('register') }}" class="text-center bg-primary text-on-primary rounded-full py-gutter-sm font-label text-xs font-semibold shadow-sm">Daftar Akun</a>
+          <a href="{{ route('login') }}" class="text-center text-on-surface hover:text-primary rounded-full py-2.5 font-label text-sm font-semibold transition-colors">Masuk</a>
+          <a href="{{ route('register') }}" aria-current="page" class="text-center bg-primary text-on-primary rounded-full py-2.5 font-label text-sm font-semibold shadow-sm">Daftar Akun</a>
         </div>
 
         @if ($errors->any())
@@ -81,23 +81,23 @@
           </div>
         @endif
 
-        <form action="{{ route('register') }}" method="POST" class="flex flex-col gap-3">
+        <form action="{{ route('register') }}" method="POST" class="flex flex-col gap-3" onsubmit="this.querySelector('[type=submit]').disabled = true; this.querySelector('[type=submit]').textContent = 'Memproses...';">
           @csrf
           <label class="flex flex-col gap-1">
             <span class="font-label text-xs font-semibold text-on-surface">Nama Lengkap <span class="text-error">*</span></span>
-            <input type="text" name="name" id="name" value="{{ old('name') }}" placeholder="Nama lengkap Anda" required
+            <input type="text" name="name" id="name" value="{{ old('name') }}" placeholder="Nama lengkap Anda" required autocomplete="name"
               class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
           </label>
 
           <label class="flex flex-col gap-1">
             <span class="font-label text-xs font-semibold text-on-surface">Email <span class="text-error">*</span></span>
-            <input type="email" name="email" id="email" value="{{ old('email') }}" placeholder="nama@email.com" required
+            <input type="email" name="email" id="email" value="{{ old('email') }}" placeholder="nama@email.com" required autocomplete="email"
               class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
           </label>
 
           <label class="flex flex-col gap-1">
             <span class="font-label text-xs font-semibold text-on-surface">Nomor HP / WhatsApp</span>
-            <input type="text" name="phone_number" id="phone_number" value="{{ old('phone_number') }}" placeholder="0812xxxxxxxx"
+            <input type="tel" name="phone_number" id="phone_number" value="{{ old('phone_number') }}" placeholder="0812xxxxxxxx" autocomplete="tel"
               class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
           </label>
 
@@ -110,17 +110,17 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label class="flex flex-col gap-1">
               <span class="font-label text-xs font-semibold text-on-surface">Password <span class="text-error">*</span></span>
-              <input type="password" name="password" id="password" placeholder="Min. 8 karakter" required
+              <input type="password" name="password" id="password" placeholder="Min. 8 karakter" required autocomplete="new-password"
                 class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
             </label>
             <label class="flex flex-col gap-1">
               <span class="font-label text-xs font-semibold text-on-surface">Konfirmasi Password <span class="text-error">*</span></span>
-              <input type="password" name="password_confirmation" id="password_confirmation" placeholder="Ulangi password" required
+              <input type="password" name="password_confirmation" id="password_confirmation" placeholder="Ulangi password" required autocomplete="new-password"
                 class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
             </label>
           </div>
 
-          <button type="submit" class="w-full bg-primary text-on-primary hover:bg-primary-dark rounded-lg py-3 font-label text-sm font-semibold shadow-md transition-colors mt-1">
+          <button type="submit" class="w-full bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-70 rounded-lg py-3 font-label text-sm font-semibold shadow-md transition-colors mt-1">
             Daftar Sekarang
           </button>
         </form>

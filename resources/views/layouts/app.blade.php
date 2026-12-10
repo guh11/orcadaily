@@ -120,7 +120,7 @@
     @include('partials.customer-header')
 
     @if (request()->routeIs('orders.checkout', 'orders.success'))
-      <main class="container py-5 flex-1">
+      <main class="container py-4 py-lg-5 flex-1 orca-bs-scope">
         @yield('content')
       </main>
     @else

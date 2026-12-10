@@ -5,6 +5,7 @@
 
 @section('content')
   @php
+    $isAdmin = auth()->check() && auth()->user()->isAdmin();
     $rupiah = fn ($amount) => 'Rp ' . number_format((float) $amount, 0, ',', '.');
   @endphp
 
@@ -40,12 +41,12 @@
     <section class="max-w-7xl mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
       <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter kategori produk">
         <button type="button" data-cat-filter="all"
-          class="cat-pill bg-primary text-on-primary px-4 py-2 rounded-full font-label text-label-md transition-colors">
+          class="cat-pill bg-primary text-on-primary px-4 py-2 min-h-10 rounded-full font-label text-label-md transition-colors">
           Semua Menu (<span id="catalog-total-count">{{ $products->count() }}</span>)
         </button>
         @foreach ($categories as $category)
           <button type="button" data-cat-filter="{{ \Illuminate\Support\Str::slug($category) }}"
-            class="cat-pill bg-surface-container-lowest border border-outline-variant text-on-surface hover:border-primary px-4 py-2 rounded-full font-label text-label-md transition-colors">
+            class="cat-pill bg-surface-container-lowest border border-outline-variant text-on-surface hover:border-primary hover:text-primary px-4 py-2 min-h-10 rounded-full font-label text-label-md transition-colors">
             {{ ucfirst($category) }}
           </button>
         @endforeach
@@ -104,18 +105,20 @@
                       </span>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid {{ $isAdmin ? 'grid-cols-1' : 'grid-cols-2' }} gap-2">
                       <a href="{{ route('products.show', $product->id) }}"
-                        class="inline-flex items-center justify-center border border-outline-variant hover:border-primary text-on-surface hover:text-primary rounded-full px-3 py-2 font-label text-label-md transition-colors">
+                        class="inline-flex items-center justify-center border border-outline-variant hover:border-primary text-on-surface hover:text-primary rounded-full px-3 py-2 min-h-10 font-label text-label-md transition-colors">
                         Detail
                       </a>
-                      <button type="button"
-                        data-add-to-cart data-id="prod-{{ $product->id }}" data-name="{{ $product->name }}"
-                        data-price="{{ (float) $product->price }}" data-img="{{ $product->image_url }}"
-                        @disabled($product->stock <= 0)
-                        class="inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 rounded-full px-3 py-2 font-label text-label-md transition-colors">
-                        + Keranjang
-                      </button>
+                      @unless ($isAdmin)
+                        <button type="button"
+                          data-add-to-cart data-id="prod-{{ $product->id }}" data-name="{{ $product->name }}"
+                          data-price="{{ (float) $product->price }}" data-img="{{ $product->image_url }}"
+                          @disabled($product->stock <= 0)
+                          class="inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 rounded-full px-3 py-2 min-h-10 font-label text-label-md transition-colors">
+                          {{ $product->stock <= 0 ? 'Habis' : '+ Keranjang' }}
+                        </button>
+                      @endunless
                     </div>
                   </div>
                 </div>

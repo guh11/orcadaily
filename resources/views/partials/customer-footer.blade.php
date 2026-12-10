@@ -33,7 +33,7 @@
   </div>
 </footer>
 
-<div id="search-overlay" class="hidden fixed inset-0 z-50 bg-primary-dark/80 backdrop-blur-md flex items-start justify-center pt-section px-gutter-lg">
+<div id="search-overlay" data-overlay role="dialog" aria-modal="true" aria-label="Pencarian menu" class="hidden fixed inset-0 z-50 bg-primary-dark/80 backdrop-blur-md flex items-start justify-center pt-section px-gutter-lg">
   <div class="w-full max-w-2xl bg-surface-container-lowest rounded-xl p-gutter-xl shadow-2xl flex flex-col gap-gutter-md">
     <div class="flex items-center justify-between">
       <h2 class="font-headline text-title-lg text-on-surface">Cari Menu Orca Daily</h2>
@@ -42,15 +42,17 @@
       </button>
     </div>
     <form action="{{ route('products.index') }}" method="GET" class="flex gap-2">
-      <input type="search" name="q" value="{{ request('q') }}" placeholder="Ketik ayam ungkep, ceker pedas, sambal..."
+      <label for="overlay-q" class="sr-only">Cari menu</label>
+      <input id="overlay-q" type="search" name="q" value="{{ request('q') }}" placeholder="Ketik ayam ungkep, ceker pedas, sambal..."
         class="flex-1 rounded-full border border-outline-variant bg-surface-container-low px-gutter-lg py-gutter-sm font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary">
       <button type="submit" class="bg-primary text-on-primary hover:bg-primary-dark rounded-full px-gutter-lg py-gutter-sm font-label text-label-lg">Cari</button>
     </form>
   </div>
 </div>
 
-<div id="cart-drawer" class="hidden fixed inset-0 z-50 bg-primary-dark/60 backdrop-blur-sm flex justify-end">
-  <div class="w-full max-w-md bg-surface-container-lowest min-h-screen p-gutter-xl flex flex-col gap-gutter-lg shadow-2xl">
+@unless (auth()->check() && auth()->user()->isAdmin())
+<div id="cart-drawer" data-overlay role="dialog" aria-modal="true" aria-label="Keranjang belanja" class="hidden fixed inset-0 z-50 bg-primary-dark/60 backdrop-blur-sm flex justify-end">
+  <div class="w-full max-w-md bg-surface-container-lowest h-full p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-lg shadow-2xl">
     <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
       <h2 class="font-headline text-headline-md text-on-surface">Keranjang Belanja</h2>
       <button type="button" onclick="document.getElementById('cart-drawer').classList.add('hidden')" aria-label="Tutup keranjang" class="text-on-surface-variant hover:text-on-surface">
@@ -76,8 +78,9 @@
     </div>
   </div>
 </div>
+@endunless
 
-<div id="cart-toast" class="hidden fixed bottom-6 right-6 z-50 bg-primary-dark text-on-primary-dark px-gutter-lg py-gutter-sm rounded-full shadow-xl border border-lime-fresh flex items-center gap-gutter-sm">
+<div id="cart-toast" role="status" aria-live="polite" class="hidden fixed bottom-6 right-4 sm:right-6 left-4 sm:left-auto justify-center z-50 bg-primary-dark text-on-primary-dark px-gutter-lg py-gutter-sm rounded-full shadow-xl border border-lime-fresh flex items-center gap-gutter-sm">
   <span class="material-symbols-outlined text-lime-fresh text-title-md" aria-hidden="true">check_circle</span>
   <span id="cart-toast-text" class="font-label text-label-md">Ditambahkan ke keranjang</span>
 </div>

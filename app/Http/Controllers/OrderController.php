@@ -33,8 +33,17 @@ class OrderController extends Controller
 
         return $promos->sortBy('promo_price')->first();
     }
+    private function isAdminUser(): bool
+    {
+        return auth()->check() && auth()->user()->isAdmin();
+    }
+
     public function syncCart(Request $request)
     {
+        if ($this->isAdminUser()) {
+            return response()->json(['ok' => false, 'message' => 'Akun Admin tidak dapat melakukan pemesanan.'], 403);
+        }
+
         $rawItems = $request->input('items', []);
         if (!is_array($rawItems)) {
             $rawItems = [];
@@ -98,6 +107,10 @@ class OrderController extends Controller
 
     public function checkout()
     {
+        if ($this->isAdminUser()) {
+            return redirect()->route('admin.dashboard')->with('error', 'Akun Admin tidak dapat melakukan pemesanan.');
+        }
+
         $sessionCart = session('cart', []);
         $cartItems = collect();
         $promoSavings = 0;
@@ -241,6 +254,10 @@ class OrderController extends Controller
 
     public function store(Request $request)
     {
+        if ($this->isAdminUser()) {
+            return redirect()->route('admin.dashboard')->with('error', 'Akun Admin tidak dapat melakukan pemesanan.');
+        }
+
         $data = $request->validate([
             'customer_name'    => 'required|string|max:100',
             'customer_email'   => 'required|email|max:255',
@@ -398,6 +415,10 @@ class OrderController extends Controller
     }
     public function track(Request $request)
     {
+        if ($this->isAdminUser()) {
+            return redirect()->route('admin.dashboard')->with('error', 'Akun Admin tidak memiliki akses ke halaman pesanan pelanggan.');
+        }
+
         $order = null;
         $searched = false;
 
@@ -430,6 +451,10 @@ class OrderController extends Controller
 
     public function cancel(Request $request, Order $order)
     {
+        if ($this->isAdminUser()) {
+            return redirect()->route('admin.dashboard')->with('error', 'Akun Admin tidak dapat membatalkan pesanan dari halaman pelanggan.');
+        }
+
         $phone = trim((string) $request->phone);
 
         // No. HP harus cocok, sama seperti waktu melacak

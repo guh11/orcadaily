@@ -20,7 +20,8 @@
         <h6 class="m-0 font-weight-bold text-primary">Informasi Lengkap Akun #{{ $user->id }}</h6>
     </div>
     <div class="card-body">
-        <table class="table table-bordered">
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0">
             <tr>
                 <th width="25%" class="bg-light">Nama Lengkap</th>
                 <td>{{ $user->name }}</td>
@@ -54,6 +55,7 @@
                 <td>{{ $user->updated_at->format('d F Y, H:i') }} WIB</td>
             </tr>
         </table>
+        </div>
     </div>
 </div>
 @endsection

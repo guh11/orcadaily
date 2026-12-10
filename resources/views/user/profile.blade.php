@@ -36,8 +36,8 @@
                         <div class="rounded-circle text-white d-inline-flex align-items-center justify-content-center mb-3 shadow-sm orca-avatar-circle">
                             {{ strtoupper(substr($user->name, 0, 1)) }}
                         </div>
-                        <h2 class="h5 fw-bold mb-1 text-dark">{{ $user->name }}</h2>
-                        <p class="text-muted small mb-2">{{ $user->email }}</p>
+                        <h2 class="h5 fw-bold mb-1 text-dark text-break">{{ $user->name }}</h2>
+                        <p class="text-muted small mb-2 text-break">{{ $user->email }}</p>
                         <span class="badge rounded-pill px-3 py-1 {{ $user->role === 'admin' ? 'bg-danger-subtle text-danger-emphasis' : 'bg-success-subtle text-success-emphasis' }} text-uppercase">
                             {{ $user->role }}
                         </span>
@@ -50,7 +50,7 @@
                             </div>
                             <div>
                                 <span class="text-muted d-block">Alamat Pengiriman</span>
-                                <strong class="text-dark">{{ $user->address ?: 'Belum diatur' }}</strong>
+                                <strong class="text-dark text-break">{{ $user->address ?: 'Belum diatur' }}</strong>
                             </div>
                             <div>
                                 <span class="text-muted d-block">Bergabung Sejak</span>
@@ -107,19 +107,21 @@
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <label for="name" class="form-label fw-semibold small text-dark">Nama Lengkap</label>
-                                    <input type="text" name="name" id="name" class="form-control"
+                                    <input type="text" name="name" id="name" autocomplete="name" class="form-control @error('name') is-invalid @enderror"
                                            value="{{ old('name', $user->name) }}" required>
+                                    @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
 
                                 <div class="col-md-6">
                                     <label for="email" class="form-label fw-semibold small text-dark">Email</label>
-                                    <input type="email" name="email" id="email" class="form-control"
+                                    <input type="email" name="email" id="email" autocomplete="email" class="form-control @error('email') is-invalid @enderror"
                                            value="{{ old('email', $user->email) }}" required>
+                                    @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
 
                                 <div class="col-md-12">
                                     <label for="phone_number" class="form-label fw-semibold small text-dark">Nomor HP / WhatsApp</label>
-                                    <input type="text" name="phone_number" id="phone_number" class="form-control"
+                                    <input type="tel" name="phone_number" id="phone_number" autocomplete="tel" class="form-control @error('phone_number') is-invalid @enderror"
                                            placeholder="08xxxxxxxxxx"
                                            value="{{ old('phone_number', $user->phone_number) }}">
                                 </div>
@@ -140,8 +142,9 @@
                             <div class="row g-3 mt-1">
                                 <div class="col-md-6">
                                     <label for="password" class="form-label small fw-semibold text-dark">Password Baru</label>
-                                    <input type="password" name="password" id="password" class="form-control"
+                                    <input type="password" name="password" id="password" autocomplete="new-password" class="form-control @error('password') is-invalid @enderror"
                                            placeholder="Minimal 8 karakter">
+                                    @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-6">
                                     <label for="password_confirmation" class="form-label small fw-semibold text-dark">Konfirmasi Password Baru</label>

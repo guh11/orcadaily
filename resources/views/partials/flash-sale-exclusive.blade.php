@@ -1,4 +1,5 @@
 @php
+  $isAdmin = auth()->check() && auth()->user()->isAdmin();
   $rupiah = fn ($amount) => 'Rp ' . number_format($amount, 0, ',', '.');
 @endphp
 
@@ -89,13 +90,15 @@
         </div>
 
         <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
-          <button type="button"
-            data-add-to-cart data-id="promo-{{ $hero->id }}" data-name="{{ $heroProduct->name }}"
-            data-price="{{ $hero->promo_price }}" data-img="{{ $heroProduct->image_url }}"
-            class="flash-cta-glow inline-flex items-center justify-center gap-gutter-sm bg-promo-accent text-on-promo-accent hover:opacity-95 rounded-full px-gutter-xl py-gutter-md min-h-14 w-full sm:w-fit transition-opacity">
-            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">flash_on</span>
-            <span class="font-headline text-title-lg tabular-nums">Beli Sekarang &bull; {{ $rupiah($hero->promo_price) }}</span>
-          </button>
+          @unless ($isAdmin)
+            <button type="button"
+              data-add-to-cart data-id="promo-{{ $hero->id }}" data-name="{{ $heroProduct->name }}"
+              data-price="{{ $hero->promo_price }}" data-img="{{ $heroProduct->image_url }}"
+              class="flash-cta-glow inline-flex items-center justify-center gap-gutter-sm bg-promo-accent text-on-promo-accent hover:opacity-95 rounded-full px-gutter-xl py-gutter-md min-h-14 w-full sm:w-fit transition-opacity">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">flash_on</span>
+              <span class="font-headline text-title-lg tabular-nums">Beli Sekarang &bull; {{ $rupiah($hero->promo_price) }}</span>
+            </button>
+          @endunless
           <span class="font-label text-label-sm text-frost-mint">Berlaku hingga {{ $hero->end_date->locale('id')->translatedFormat('d M Y, H:i') }} WIB</span>
         </div>
       </div>
@@ -131,12 +134,14 @@
                   </h3>
                   <div class="flex items-baseline justify-between gap-2 mt-1">
                     <span class="font-label text-label-lg text-lime-fresh tabular-nums">{{ $rupiah($sale->promo_price) }}</span>
-                    <button type="button"
-                      data-add-to-cart data-id="promo-{{ $sale->id }}" data-name="{{ $sale->product->name }}"
-                      data-price="{{ $sale->promo_price }}" data-img="{{ $sale->product->image_url }}"
-                      class="bg-lime-fresh text-on-lime-fresh px-2.5 py-1 rounded-full font-label text-label-sm hover:opacity-90">
-                      + Beli
-                    </button>
+                    @unless ($isAdmin)
+                      <button type="button"
+                        data-add-to-cart data-id="promo-{{ $sale->id }}" data-name="{{ $sale->product->name }}"
+                        data-price="{{ $sale->promo_price }}" data-img="{{ $sale->product->image_url }}"
+                        class="bg-lime-fresh text-on-lime-fresh px-2.5 py-1 rounded-full font-label text-label-sm hover:opacity-90">
+                        + Beli
+                      </button>
+                    @endunless
                   </div>
                 </div>
               </article>

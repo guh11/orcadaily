@@ -13,23 +13,24 @@
     ];
 @endphp
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-sm-flex justify-content-between align-items-center mb-4">
     <div>
-        <a href="{{ route('admin.orders.index') }}" class="small">
+        <a href="{{ route('admin.orders.index') }}" class="small font-weight-bold">
             <i class="fas fa-arrow-left fa-sm mr-1"></i> Kembali ke daftar
         </a>
         <h1 class="h3 mb-0 mt-1 text-gray-800">{{ $order->invoice_number }}</h1>
     </div>
-    <span class="badge {{ $badge[$order->status] ?? 'badge-secondary' }}" style="font-size: 1rem;">
+    <span class="badge {{ $badge[$order->status] ?? 'badge-secondary' }} mt-2 mt-sm-0" style="font-size: 0.9rem;">
         {{ $order->status_label }}
     </span>
 </div>
 
-@if (session('success'))
-    <div class="alert alert-success">{{ session('success') }}</div>
-@endif
+@include('admin.partials.alerts')
 @if (session('error'))
-    <div class="alert alert-danger">{{ session('error') }}</div>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+    </div>
 @endif
 
 <div class="row">
@@ -88,9 +89,9 @@
                             @foreach ($order->items as $item)
                             <tr>
                                 <td>{{ $item->product->name ?? 'Produk tidak tersedia' }}</td>
-                                <td class="text-right">Rp {{ number_format($item->unit_price, 0, ',', '.') }}</td>
+                                <td class="text-right text-nowrap">Rp {{ number_format($item->unit_price, 0, ',', '.') }}</td>
                                 <td class="text-center">{{ $item->quantity }}</td>
-                                <td class="text-right">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
+                                <td class="text-right text-nowrap">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
                             </tr>
                             @endforeach
                         </tbody>

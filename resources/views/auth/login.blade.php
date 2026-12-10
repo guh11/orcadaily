@@ -47,7 +47,7 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('asset/css/orca-store.css') }}">
+  <link rel="stylesheet" href="{{ asset('asset/css/orca-store.css') }}?v={{ filemtime(public_path('asset/css/orca-store.css')) }}">
 </head>
 <body class="bg-surface-container-lowest text-on-surface font-body antialiased">
   <main class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
@@ -67,8 +67,8 @@
         </div>
 
         <div class="grid grid-cols-2 bg-frost-mint/60 p-gutter-xs rounded-full">
-          <a href="{{ route('login') }}" class="text-center bg-primary text-on-primary rounded-full py-gutter-sm font-label text-xs font-semibold shadow-sm">Masuk</a>
-          <a href="{{ route('register') }}" class="text-center text-on-surface hover:text-primary rounded-full py-gutter-sm font-label text-xs font-semibold">Daftar Akun</a>
+          <a href="{{ route('login') }}" aria-current="page" class="text-center bg-primary text-on-primary rounded-full py-2.5 font-label text-sm font-semibold shadow-sm">Masuk</a>
+          <a href="{{ route('register') }}" class="text-center text-on-surface hover:text-primary rounded-full py-2.5 font-label text-sm font-semibold transition-colors">Daftar Akun</a>
         </div>
 
         @if (session('success'))
@@ -87,13 +87,13 @@
           </div>
         @endif
 
-        <form action="{{ route('login') }}" method="POST" class="flex flex-col gap-gutter-md">
+        <form action="{{ route('login') }}" method="POST" class="flex flex-col gap-gutter-md" onsubmit="this.querySelector('[type=submit]').disabled = true; this.querySelector('[type=submit]').textContent = 'Memproses...';">
           @csrf
           <label class="flex flex-col gap-gutter-xs">
             <span class="font-label text-xs font-semibold text-on-surface">Email</span>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined text-base text-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">mail</span>
-              <input type="email" name="email" id="email" value="{{ old('email') }}" placeholder="contoh@email.com" required autofocus
+              <input type="email" name="email" id="email" value="{{ old('email') }}" placeholder="contoh@email.com" required autofocus autocomplete="email"
                 class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest pl-10 pr-4 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
             </div>
           </label>
@@ -102,16 +102,16 @@
             <span class="font-label text-xs font-semibold text-on-surface">Password</span>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined text-base text-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">lock</span>
-              <input type="password" name="password" id="password" placeholder="Masukkan password" required
+              <input type="password" name="password" id="password" placeholder="Masukkan password" required autocomplete="current-password"
                 class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest pl-10 pr-10 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
               <button type="button" onclick="togglePasswordField('password', 'eye-login')" aria-label="Tampilkan kata sandi"
-                class="absolute right-3 text-on-surface-variant hover:text-primary flex items-center justify-center">
+                class="absolute right-2 w-8 h-8 rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container-low flex items-center justify-center transition-colors">
                 <span id="eye-login" class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
               </button>
             </div>
           </label>
 
-          <button type="submit" class="w-full bg-primary text-on-primary hover:bg-primary-dark rounded-lg py-3 font-label text-sm font-semibold shadow-md transition-colors">
+          <button type="submit" class="w-full bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-70 rounded-lg py-3 font-label text-sm font-semibold shadow-md transition-colors">
             Masuk
           </button>
         </form>

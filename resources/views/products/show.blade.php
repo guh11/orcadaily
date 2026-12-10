@@ -5,6 +5,7 @@
 
 @section('content')
   @php
+    $isAdmin = auth()->check() && auth()->user()->isAdmin();
     $imgUrl = $product->image_url;
     $catName = $product->category_name ?? 'Umum';
     $rupiah = fn ($amount) => 'Rp ' . number_format((float) $amount, 0, ',', '.');
@@ -16,7 +17,7 @@
       <span aria-hidden="true">/</span>
       <a href="{{ route('products.index') }}" class="hover:text-primary">Katalog</a>
       <span aria-hidden="true">/</span>
-      <span class="text-on-surface">{{ $product->name }}</span>
+      <span class="text-on-surface truncate max-w-[60vw]">{{ $product->name }}</span>
     </nav>
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
@@ -40,9 +41,9 @@
           <span class="font-label text-label-sm text-on-surface-variant">Berat {{ $product->weight_gram ?? 0 }}gr</span>
         </div>
 
-        <h1 class="font-display text-headline-lg text-on-surface">{{ $product->name }}</h1>
+        <h1 class="font-display text-headline-lg-mobile sm:text-headline-lg text-on-surface break-words">{{ $product->name }}</h1>
 
-        <div class="flex items-baseline gap-3">
+        <div class="flex flex-wrap items-baseline gap-3">
           <span class="font-display text-headline-lg text-primary tabular-nums">{{ $rupiah($product->price) }}</span>
           @if ($product->stock > 0)
             <span class="font-label text-label-md text-primary">Tersedia ({{ $product->stock }} pcs)</span>
@@ -56,22 +57,28 @@
         </p>
 
         <div class="pt-gutter-sm border-t border-outline-variant flex flex-wrap items-center gap-3">
-          <div data-stepper class="inline-flex items-center border border-outline-variant rounded-full bg-surface-container-low/50 px-2 py-1">
-            <button type="button" data-step="-1" aria-label="Kurangi jumlah" class="w-9 h-9 rounded-full hover:bg-frost-mint font-title text-title-lg text-on-surface">&minus;</button>
-            <input type="text" inputmode="numeric" value="1" data-qty aria-label="Jumlah"
-              class="w-12 text-center border-0 bg-transparent font-label text-label-lg text-on-surface focus:ring-0 tabular-nums">
-            <button type="button" data-step="1" aria-label="Tambah jumlah" class="w-9 h-9 rounded-full hover:bg-frost-mint font-title text-title-lg text-on-surface">+</button>
-          </div>
+          @if ($isAdmin)
+            <a href="{{ route('admin.products.index') }}" class="inline-flex items-center justify-center gap-2 bg-primary text-on-primary hover:bg-primary-dark rounded-full px-gutter-lg py-3 font-label text-label-lg transition-colors">
+              Kelola di Admin
+            </a>
+          @else
+            <div data-stepper class="inline-flex items-center border border-outline-variant rounded-full bg-surface-container-low/50 px-2 py-1">
+              <button type="button" data-step="-1" aria-label="Kurangi jumlah" class="w-9 h-9 rounded-full hover:bg-frost-mint font-title text-title-lg text-on-surface">&minus;</button>
+              <input type="text" inputmode="numeric" value="1" data-qty aria-label="Jumlah"
+                class="w-12 text-center border-0 bg-transparent font-label text-label-lg text-on-surface focus:ring-0 tabular-nums">
+              <button type="button" data-step="1" aria-label="Tambah jumlah" class="w-9 h-9 rounded-full hover:bg-frost-mint font-title text-title-lg text-on-surface">+</button>
+            </div>
 
-          <button type="button"
-            data-add-to-cart data-qty-source
-            data-id="prod-{{ $product->id }}" data-name="{{ $product->name }}"
-            data-price="{{ $product->price }}" data-img="{{ $imgUrl }}"
-            @disabled($product->stock <= 0)
-            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 rounded-full px-gutter-xl py-3 font-label text-label-lg transition-colors">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_cart</span>
-            <span>+ Keranjang</span>
-          </button>
+            <button type="button"
+              data-add-to-cart data-qty-source
+              data-id="prod-{{ $product->id }}" data-name="{{ $product->name }}"
+              data-price="{{ $product->price }}" data-img="{{ $imgUrl }}"
+              @disabled($product->stock <= 0)
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 rounded-full px-gutter-xl py-3 font-label text-label-lg transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_cart</span>
+              <span>{{ $product->stock <= 0 ? 'Stok Habis' : '+ Keranjang' }}</span>
+            </button>
+          @endif
 
           <a href="{{ route('products.index') }}" class="inline-flex items-center justify-center border border-outline-variant hover:border-primary rounded-full px-gutter-lg py-3 font-label text-label-lg text-on-surface transition-colors">
             Kembali
@@ -149,7 +156,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
           @foreach ($relatedProducts as $rel)
-            <article class="group bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:-translate-y-1 transition-transform duration-surface-enter flex flex-col">
+            <article class="group bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-surface-enter flex flex-col">
               <a href="{{ route('products.show', $rel->id) }}" class="orca-product-media">
                 <img src="{{ $rel->image_url }}" alt="{{ $rel->name }}" loading="lazy"
                   class="orca-product-img {{ $rel->image_focus_class }}">
@@ -160,13 +167,15 @@
                 </h3>
                 <div class="mt-auto pt-gutter-sm flex items-center justify-between gap-2">
                   <span class="font-headline text-title-lg text-primary tabular-nums">{{ $rupiah($rel->price) }}</span>
-                  <button type="button"
-                    data-add-to-cart data-id="prod-{{ $rel->id }}" data-name="{{ $rel->name }}"
-                    data-price="{{ (float) $rel->price }}" data-img="{{ $rel->image_url }}"
-                    @disabled($rel->stock <= 0)
-                    class="bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 rounded-full px-gutter-md py-2 font-label text-label-md transition-colors">
-                    + Keranjang
-                  </button>
+                  @unless ($isAdmin)
+                    <button type="button"
+                      data-add-to-cart data-id="prod-{{ $rel->id }}" data-name="{{ $rel->name }}"
+                      data-price="{{ (float) $rel->price }}" data-img="{{ $rel->image_url }}"
+                      @disabled($rel->stock <= 0)
+                      class="bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 rounded-full px-gutter-md py-2 font-label text-label-md transition-colors">
+                      + Keranjang
+                    </button>
+                  @endunless
                 </div>
               </div>
             </article>

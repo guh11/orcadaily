@@ -40,7 +40,8 @@
     .qty-box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .qty-box input:focus { outline: none; }
 
-    .summary-card { position: sticky; top: 16px; }
+    .summary-card { position: sticky; top: 96px; }
+    @media (max-width: 991.98px) { .summary-card { position: static; } }
     .summary-empty { color: #8a9a95; text-align: center; padding: 16px 0; }
     .summary-total { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 22px; color: #0F5132; }
     .co-note { font-size: 13px; color: #6b7b76; }
@@ -67,7 +68,7 @@
 
 @section('content')
 <div class="mb-4">
-    <h3 class="mb-1">Checkout</h3>
+    <h1 class="fs-2 fw-bold mb-1 text-dark">Checkout</h1>
     <div class="co-note">
         @if ($cartItems->isNotEmpty())
             Produk dari keranjangmu sudah siap. Lengkapi data pengiriman dan catatan untuk membuat pesanan.
@@ -196,37 +197,37 @@
                 <div class="co-body">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Nama Lengkap</label>
-                            <input type="text" name="customer_name" value="{{ old('customer_name', auth()->user()->name ?? '') }}"
+                            <label for="customer_name" class="form-label">Nama Lengkap</label>
+                            <input type="text" id="customer_name" name="customer_name" autocomplete="name" value="{{ old('customer_name', auth()->user()->name ?? '') }}"
                                    class="form-control @error('customer_name') is-invalid @enderror"
                                    placeholder="Contoh: Budi Santoso">
                             @error('customer_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Email</label>
-                            <input type="email" name="customer_email" value="{{ old('customer_email', auth()->user()->email ?? '') }}"
+                            <label for="customer_email" class="form-label">Email</label>
+                            <input type="email" id="customer_email" name="customer_email" autocomplete="email" value="{{ old('customer_email', auth()->user()->email ?? '') }}"
                                    class="form-control @error('customer_email') is-invalid @enderror"
                                    placeholder="nama@email.com">
                             @error('customer_email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">No. HP / WhatsApp</label>
-                            <input type="text" name="customer_phone" value="{{ old('customer_phone') }}"
+                            <label for="customer_phone" class="form-label">No. HP / WhatsApp</label>
+                            <input type="tel" id="customer_phone" name="customer_phone" autocomplete="tel" inputmode="tel" value="{{ old('customer_phone') }}"
                                    class="form-control @error('customer_phone') is-invalid @enderror"
                                    placeholder="08xxxxxxxxxx">
                             @error('customer_phone') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             <div class="co-note mt-1">Dipakai juga untuk melacak pesanan.</div>
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Alamat Pengiriman</label>
-                            <textarea name="shipping_address" rows="3"
+                            <label for="shipping_address" class="form-label">Alamat Pengiriman</label>
+                            <textarea id="shipping_address" name="shipping_address" rows="3" autocomplete="street-address"
                                       class="form-control @error('shipping_address') is-invalid @enderror"
                                       placeholder="Jalan, nomor rumah, kelurahan, Batam">{{ old('shipping_address') }}</textarea>
                             @error('shipping_address') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Catatan <span class="text-muted">(opsional)</span></label>
-                            <textarea name="notes" rows="2" class="form-control"
+                            <label for="notes" class="form-label">Catatan <span class="text-muted fw-normal">(opsional)</span></label>
+                            <textarea id="notes" name="notes" rows="2" class="form-control"
                                       placeholder="Contoh: tolong dikemas pakai es batu">{{ old('notes') }}</textarea>
                         </div>
                     </div>
@@ -314,7 +315,7 @@
                         <span id="total" class="summary-total">Rp 0</span>
                     </div>
 
-                    <button type="submit" id="btn-submit" class="btn btn-primary w-100 rounded-pill py-2">
+                    <button type="submit" id="btn-submit" class="btn btn-primary w-100 rounded-pill py-2 fw-semibold">
                         <i class="bi bi-bag-check me-1"></i> Buat Pesanan
                     </button>
                     <div class="co-note text-center mt-2">Pembayaran lewat transfer / QRIS setelah pesanan dibuat.</div>
@@ -336,6 +337,7 @@
     ] : null;
 @endphp
 
+@push('scripts')
 <script>
     (function () {
         // Fallback: jika user membuka /checkout langsung dan session kosong tapi localStorage berisi keranjang
@@ -611,9 +613,10 @@
     document.getElementById('checkout-form').addEventListener('submit', function () {
         const btn = document.getElementById('btn-submit');
         btn.disabled = true;
-        btn.textContent = 'Memproses...';
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Memproses...';
     });
 
     update();
 </script>
+@endpush
 @endsection

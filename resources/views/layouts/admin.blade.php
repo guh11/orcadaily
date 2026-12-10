@@ -41,6 +41,17 @@
         }
 
         @media (min-width: 768px) {
+            .sidebar.orca-sidebar {
+                position: sticky;
+                top: 0;
+                height: 100vh;
+                overflow-y: auto;
+                overflow-x: hidden;
+                align-self: flex-start;
+                scrollbar-width: thin;
+                scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+            }
+
             .sidebar.orca-sidebar:not(.toggled) {
                 width: 265px !important;
                 min-width: 265px !important;
@@ -144,6 +155,224 @@
         .page-link {
             color: var(--orca-emerald);
         }
+
+        /* Warna aksen seragam Emporium Green */
+        .btn-success,
+        .badge-success,
+        .badge-primary {
+            background-color: var(--orca-emerald);
+            border-color: var(--orca-emerald);
+            color: #ffffff;
+        }
+
+        .btn-success:hover,
+        .btn-success:focus {
+            background-color: var(--orca-emerald-dark);
+            border-color: var(--orca-emerald-dark);
+        }
+
+        .btn-outline-primary,
+        .btn-outline-success {
+            color: var(--orca-emerald);
+            border-color: var(--orca-emerald);
+        }
+
+        .btn-outline-primary:hover,
+        .btn-outline-success:hover,
+        .btn-outline-success.active {
+            background-color: var(--orca-emerald);
+            border-color: var(--orca-emerald);
+            color: #ffffff;
+        }
+
+        .border-left-success {
+            border-left-color: #2D6A48 !important;
+        }
+
+        .text-success {
+            color: #2D6A48 !important;
+        }
+
+        a {
+            color: var(--orca-emerald);
+        }
+
+        a:hover {
+            color: var(--orca-emerald-dark);
+        }
+
+        .btn {
+            border-radius: 0.6rem;
+            font-weight: 600;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-sm {
+            border-radius: 0.5rem;
+        }
+
+        .btn:focus,
+        .form-control:focus,
+        .custom-select:focus {
+            border-color: var(--orca-emerald);
+            box-shadow: 0 0 0 0.2rem rgba(15, 81, 50, 0.18);
+        }
+
+        .form-control,
+        .custom-select {
+            border-radius: 0.6rem;
+        }
+
+        label {
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .badge {
+            font-weight: 600;
+            border-radius: 999px;
+            padding: 0.35em 0.75em;
+        }
+
+        .alert {
+            border-radius: 0.75rem;
+        }
+
+        .table thead th {
+            background-color: #F9FAFB;
+            color: #6B7280;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom-width: 1px;
+            white-space: nowrap;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: var(--orca-mint);
+        }
+
+        .card {
+            box-shadow: 0 1px 3px rgba(15, 81, 50, 0.06) !important;
+        }
+
+        .card.border-left-primary,
+        .card.border-left-success,
+        .card.border-left-warning,
+        .card.border-left-info {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card.border-left-primary:hover,
+        .card.border-left-success:hover,
+        .card.border-left-warning:hover,
+        .card.border-left-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 81, 50, 0.1) !important;
+        }
+
+        .modal-content {
+            border: 0;
+            border-radius: 1rem;
+        }
+
+        .proof-thumb {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 0.5rem;
+            border: 1px solid #E5E7EB;
+        }
+
+        /* Sidebar versi sempit (mobile / toggled) */
+        @media (max-width: 767.98px) {
+            .orca-sidebar .nav-item .nav-link {
+                flex-direction: column;
+                text-align: center;
+                white-space: normal;
+                margin: 0 6px 4px;
+                padding: 10px 4px;
+                font-size: 0.65rem;
+            }
+
+            .orca-sidebar .nav-item .nav-link i {
+                margin: 0 0 4px;
+            }
+
+            .orca-sidebar .sidebar-brand-text {
+                display: none;
+            }
+        }
+
+        .sidebar.orca-sidebar.toggled .nav-item .nav-link {
+            flex-direction: column;
+            text-align: center;
+            white-space: normal;
+            margin: 0 6px 4px;
+            padding: 10px 4px;
+            font-size: 0.65rem;
+        }
+
+        .sidebar.orca-sidebar.toggled .nav-item .nav-link i {
+            margin: 0 0 4px;
+        }
+
+        /* Header sidebar sejajar logo + tombol toggle */
+        .orca-sidebar-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.05rem 0.85rem;
+            gap: 8px;
+        }
+
+        .orca-sidebar-head .sidebar-brand {
+            padding: 0;
+            min-width: 0;
+        }
+
+        .orca-sidebar #sidebarToggle.orca-sidebar-toggle {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 0;
+            border: 0;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #CFEFE0;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, transform 0.2s ease;
+        }
+
+        .orca-sidebar #sidebarToggle.orca-sidebar-toggle::after {
+            content: none;
+        }
+
+        .orca-sidebar #sidebarToggle.orca-sidebar-toggle:hover {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        .orca-sidebar.toggled .orca-sidebar-head {
+            flex-direction: column;
+            padding: 0.85rem 0.5rem;
+        }
+
+        .orca-sidebar.toggled #sidebarToggle.orca-sidebar-toggle i {
+            transform: rotate(180deg);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+            }
+        }
     </style>
     @stack('styles')
 </head>
@@ -153,16 +382,22 @@
 
         <!-- Sidebar -->
         <ul class="navbar-nav orca-sidebar sidebar sidebar-dark accordion" id="accordionSidebar">
-            <a class="sidebar-brand d-flex align-items-center justify-content-start"
-                href="{{ route('admin.dashboard') }}">
-                <img src="{{ asset('asset/img/LOGO ORCA DAILY.jpg') }}" alt="Logo Orca Daily"
-                    style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex-shrink: 0;">
-                <div class="sidebar-brand-text mx-2 text-left">
-                    Orca Daily
-                    <small class="d-block font-weight-normal" style="font-size: 0.68rem; color: #CFEFE0;">Panel Admin
-                        UMKM</small>
-                </div>
-            </a>
+            <div class="orca-sidebar-head">
+                <a class="sidebar-brand d-flex align-items-center justify-content-start"
+                    href="{{ route('admin.dashboard') }}">
+                    <img src="{{ asset('asset/img/LOGO ORCA DAILY.jpg') }}" alt="Logo Orca Daily"
+                        style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex-shrink: 0;">
+                    <div class="sidebar-brand-text mx-2 text-left">
+                        Orca Daily
+                        <small class="d-block font-weight-normal" style="font-size: 0.68rem; color: #CFEFE0;">Panel Admin
+                            UMKM</small>
+                    </div>
+                </a>
+                <button type="button" id="sidebarToggle" class="orca-sidebar-toggle d-none d-md-inline-flex"
+                    aria-label="Perkecil atau lebarkan sidebar" title="Perkecil / Lebarkan Sidebar">
+                    <i class="fas fa-chevron-left fa-sm"></i>
+                </button>
+            </div>
 
             <hr class="sidebar-divider my-1">
 
@@ -183,7 +418,7 @@
                 </a>
             </li>
 
-            <li class="nav-item {{ request()->routeIs('admin.products.*') ? 'active' : '' }}">
+            <li class="nav-item {{ request()->routeIs('admin.products.*', 'admin.categories.*') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('admin.products.index') }}">
                     <i class="fas fa-fw fa-box"></i>
                     <span>Kategori &amp; Produk</span>
@@ -234,10 +469,6 @@
                     <span>Lihat Toko Depan</span>
                 </a>
             </li>
-
-            <div class="text-center d-none d-md-inline mt-3">
-                <button class="rounded-circle border-0" id="sidebarToggle"></button>
-            </div>
         </ul>
         <!-- End of Sidebar -->
 
@@ -246,7 +477,7 @@
 
                 <!-- Topbar -->
                 <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top border-bottom">
-                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3 text-primary">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3 text-primary" aria-label="Buka menu samping">
                         <i class="fa fa-bars"></i>
                     </button>
 
@@ -268,7 +499,7 @@
                                 <span class="mr-2 d-none d-lg-inline text-gray-700 small font-weight-bold">
                                     {{ auth()->user()->name }} (Admin)
                                 </span>
-                                <img class="img-profile rounded-circle"
+                                <img class="img-profile rounded-circle" alt="Foto profil admin"
                                     src="{{ asset('sb-admin/img/undraw_profile.svg') }}">
                             </a>
                             <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"

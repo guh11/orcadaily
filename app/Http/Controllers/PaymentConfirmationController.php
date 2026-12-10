@@ -11,6 +11,10 @@ class PaymentConfirmationController extends Controller
 {
     public function index(Request $request)
     {
+        if (auth()->check() && auth()->user()->isAdmin()) {
+            return redirect()->route('admin.dashboard')->with('error', 'Akun Admin tidak dapat mengakses halaman konfirmasi pembayaran pelanggan.');
+        }
+
         $order = null;
 
         if ($request->filled('invoice')) {
@@ -24,6 +28,10 @@ class PaymentConfirmationController extends Controller
 
     public function store(Request $request)
     {
+        if (auth()->check() && auth()->user()->isAdmin()) {
+            return redirect()->route('admin.dashboard')->with('error', 'Akun Admin tidak dapat mengirim konfirmasi pembayaran pelanggan.');
+        }
+
         $request->validate([
             'invoice_number' => 'required|string|exists:orders,invoice_number',
             'payment_method' => 'required|in:bank_transfer,qris',

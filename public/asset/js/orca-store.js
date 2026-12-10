@@ -422,8 +422,35 @@
     });
   }
 
+  // Tutup overlay (cari & keranjang) lewat klik latar atau tombol Esc
+  function initOverlays() {
+    var overlays = document.querySelectorAll("[data-overlay]");
+    if (!overlays.length) return;
+
+    overlays.forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        if (e.target === el) el.classList.add("hidden");
+      });
+
+      new MutationObserver(function () {
+        var open = !el.classList.contains("hidden");
+        document.body.style.overflow = open ? "hidden" : "";
+        if (open) {
+          var field = el.querySelector("input[type='search']");
+          if (field) setTimeout(function () { field.focus(); }, 50);
+        }
+      }).observe(el, { attributes: true, attributeFilter: ["class"] });
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      overlays.forEach(function (el) { el.classList.add("hidden"); });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initCart();
+    initOverlays();
     initDropdown("orcaAccountWrap", "orcaAccountBtn");
     initCountdowns();
     initVoucherCopy();

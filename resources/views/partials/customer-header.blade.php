@@ -1,11 +1,15 @@
+@php
+  $isAdmin = auth()->check() && auth()->user()->isAdmin();
+@endphp
+
 <div id="top-marquee" class="bg-[#0B3B24] text-on-primary-dark border-b border-white/10 relative z-40">
   <div class="w-full px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-4">
-    <div class="flex-1 text-center font-label text-[11px] sm:text-xs font-semibold tracking-wide text-[#9AE66E] overflow-x-auto whitespace-nowrap">
+    <div class="flex-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center font-label text-[11px] sm:text-xs font-semibold tracking-wide text-[#9AE66E]">
       <span>GRATIS ONGKIR AREA BATAM MIN. RP 100.000</span>
-      <span class="mx-2 text-white/50" aria-hidden="true">&bull;</span>
+      <span class="hidden sm:inline text-white/50" aria-hidden="true">&bull;</span>
       <span class="text-white">SIAP MASAK DALAM 5 MENIT</span>
-      <span class="mx-2 text-white/50" aria-hidden="true">&bull;</span>
-      <span>100% HALAL &amp; TANPA PENGAWET</span>
+      <span class="hidden md:inline text-white/50" aria-hidden="true">&bull;</span>
+      <span class="hidden md:inline">100% HALAL &amp; TANPA PENGAWET</span>
     </div>
     <button type="button" onclick="document.getElementById('top-marquee').classList.add('hidden')" aria-label="Tutup pengumuman" class="text-white/75 hover:text-white shrink-0">
       <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
@@ -40,15 +44,17 @@
 
     <div class="flex items-center gap-2 shrink-0">
       <button type="button" onclick="document.getElementById('search-overlay').classList.remove('hidden')" aria-label="Cari menu"
-        class="w-9 h-9 rounded-full text-on-surface hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change">
+        class="w-10 h-10 rounded-full text-on-surface hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
       </button>
 
-      <button type="button" onclick="document.getElementById('cart-drawer').classList.remove('hidden')" aria-label="Buka keranjang belanja"
-        class="relative w-9 h-9 rounded-full text-on-surface hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change">
-        <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_cart</span>
-        <span id="cart-count" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-promo-accent text-white font-label text-[10px] font-bold flex items-center justify-center tabular-nums">0</span>
-      </button>
+      @unless ($isAdmin)
+        <button type="button" onclick="document.getElementById('cart-drawer').classList.remove('hidden')" aria-label="Buka keranjang belanja"
+          class="relative w-10 h-10 rounded-full text-on-surface hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_cart</span>
+          <span id="cart-count" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-promo-accent text-white font-label text-[10px] font-bold flex items-center justify-center tabular-nums">0</span>
+        </button>
+      @endunless
 
       <div class="dropdown">
         <button type="button" id="profileDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu Profil"
@@ -65,29 +71,71 @@
               <p class="font-body text-label-sm text-on-surface-variant truncate mb-0">{{ auth()->user()->email }}</p>
             </li>
           @endauth
-          <li>
-            <a class="dropdown-item {{ request()->routeIs('orders.track') ? 'active' : '' }}" href="{{ route('orders.track') }}">
-              <span class="orca-item-icon"><i class="bi bi-bag-check" aria-hidden="true"></i></span>
-              <span class="flex flex-col">
-                <span class="leading-tight">Pesanan Saya</span>
-                <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Riwayat &amp; Lacak Pesanan</span>
-              </span>
-            </a>
-          </li>
-          <li class="mt-1">
-            <a class="dropdown-item {{ request()->routeIs('user.profile') ? 'active' : '' }}" href="{{ route('user.profile') }}">
-              <span class="orca-item-icon"><i class="bi bi-person-gear" aria-hidden="true"></i></span>
-              <span class="flex flex-col">
-                <span class="leading-tight">Profil Saya</span>
-                <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Pengaturan &amp; Edit Akun</span>
-              </span>
-            </a>
-          </li>
+          @if ($isAdmin)
+            <li>
+              <a class="dropdown-item" href="{{ route('admin.dashboard') }}">
+                <span class="orca-item-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+                <span class="flex flex-col">
+                  <span class="leading-tight">Kembali ke Dashboard Admin</span>
+                  <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Kelola Toko &amp; Transaksi</span>
+                </span>
+              </a>
+            </li>
+          @else
+            <li>
+              <a class="dropdown-item {{ request()->routeIs('orders.track') ? 'active' : '' }}" href="{{ route('orders.track') }}">
+                <span class="orca-item-icon"><i class="bi bi-bag-check" aria-hidden="true"></i></span>
+                <span class="flex flex-col">
+                  <span class="leading-tight">Pesanan Saya</span>
+                  <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Riwayat &amp; Lacak Pesanan</span>
+                </span>
+              </a>
+            </li>
+            <li class="mt-1">
+              <a class="dropdown-item {{ request()->routeIs('payment.confirm') ? 'active' : '' }}" href="{{ route('payment.confirm') }}">
+                <span class="orca-item-icon"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+                <span class="flex flex-col">
+                  <span class="leading-tight">Konfirmasi Pembayaran</span>
+                  <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Unggah Bukti Transfer</span>
+                </span>
+              </a>
+            </li>
+          @endif
+          @auth
+            <li class="mt-1">
+              <a class="dropdown-item {{ request()->routeIs('user.profile') ? 'active' : '' }}" href="{{ route('user.profile') }}">
+                <span class="orca-item-icon"><i class="bi bi-person-gear" aria-hidden="true"></i></span>
+                <span class="flex flex-col">
+                  <span class="leading-tight">Profil Saya</span>
+                  <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Pengaturan &amp; Edit Akun</span>
+                </span>
+              </a>
+            </li>
+            <li class="mt-1 pt-1 border-t border-outline-variant">
+              <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="dropdown-item text-error">
+                  <span class="orca-item-icon"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+                  <span class="leading-tight">Keluar Akun</span>
+                </button>
+              </form>
+            </li>
+          @else
+            <li class="mt-1 pt-1 border-t border-outline-variant">
+              <a class="dropdown-item" href="{{ route('login') }}">
+                <span class="orca-item-icon"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i></span>
+                <span class="flex flex-col">
+                  <span class="leading-tight">Masuk / Daftar</span>
+                  <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Simpan riwayat &amp; tulis ulasan</span>
+                </span>
+              </a>
+            </li>
+          @endauth
         </ul>
       </div>
 
       <button type="button" onclick="document.getElementById('mobile-nav-drawer').classList.toggle('hidden')" aria-label="Buka menu navigasi"
-        class="lg:hidden w-9 h-9 rounded-full bg-surface-container-low text-on-surface hover:bg-frost-mint flex items-center justify-center">
+        class="lg:hidden w-10 h-10 rounded-full bg-surface-container-low text-on-surface hover:bg-frost-mint flex items-center justify-center">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
       </button>
     </div>
@@ -102,8 +150,13 @@
         <span class="bg-promo-accent text-white px-2 py-0.5 rounded-full font-label text-label-sm">HOT</span>
       </a>
       <div class="pt-2 mt-2 border-t border-outline-variant grid grid-cols-2 gap-2">
-        <a href="{{ route('orders.track') }}" class="text-center px-4 py-2 rounded-full {{ request()->routeIs('orders.track') ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface' }} font-label text-label-md">Pesanan Saya</a>
-        <a href="{{ route('user.profile') }}" class="text-center px-4 py-2 rounded-full {{ request()->routeIs('user.profile') ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface' }} font-label text-label-md">Profil Saya</a>
+        @if ($isAdmin)
+          <a href="{{ route('admin.dashboard') }}" class="col-span-2 text-center px-4 py-2 rounded-full bg-primary text-on-primary font-label text-label-md">Kembali ke Dashboard Admin</a>
+        @else
+          <a href="{{ route('orders.track') }}" class="text-center px-4 py-2 rounded-full {{ request()->routeIs('orders.track') ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface' }} font-label text-label-md">Pesanan Saya</a>
+          <a href="{{ route('user.profile') }}" class="text-center px-4 py-2 rounded-full {{ request()->routeIs('user.profile') ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface' }} font-label text-label-md">Profil Saya</a>
+          <a href="{{ route('payment.confirm') }}" class="col-span-2 text-center px-4 py-2 rounded-full {{ request()->routeIs('payment.confirm') ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface' }} font-label text-label-md">Konfirmasi Pembayaran</a>
+        @endif
       </div>
     </nav>
   </div>

@@ -5,6 +5,7 @@
 
 @section('content')
   @php
+    $isAdmin = auth()->check() && auth()->user()->isAdmin();
     $rupiah = fn ($amount) => 'Rp ' . number_format((float) $amount, 0, ',', '.');
     $resolveImg = function ($path) {
         if (! empty($path) && $path !== 'img') {
@@ -224,6 +225,9 @@
                 <span class="absolute top-3 left-3 bg-surface-container-lowest/95 text-primary px-2.5 py-1 rounded-full font-label text-label-sm border border-outline-variant shadow-sm">
                   {{ ucfirst($product->category_name ?? 'Menu') }}
                 </span>
+                @if (($product->stock ?? 1) <= 0)
+                  <span class="absolute top-3 right-3 bg-error text-on-error px-2.5 py-1 rounded-full font-label text-label-sm shadow-sm">Habis</span>
+                @endif
               </a>
               <div class="p-gutter-md flex flex-col gap-1.5 flex-1">
                 <h3 class="font-title text-title-md text-on-surface line-clamp-1">
@@ -234,13 +238,15 @@
                 </p>
                 <div class="mt-auto pt-gutter-sm flex items-center justify-between gap-2">
                   <span class="font-headline text-title-lg text-primary tabular-nums">{{ $rupiah($product->price) }}</span>
-                  <button type="button"
-                    data-add-to-cart data-id="prod-{{ $product->id }}" data-name="{{ $product->name }}"
-                    data-price="{{ (float) $product->price }}" data-img="{{ $img }}"
-                    @disabled(($product->stock ?? 1) <= 0)
-                    class="bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 rounded-full px-gutter-md py-2 font-label text-label-md transition-colors">
-                    + Keranjang
-                  </button>
+                  @unless ($isAdmin)
+                    <button type="button"
+                      data-add-to-cart data-id="prod-{{ $product->id }}" data-name="{{ $product->name }}"
+                      data-price="{{ (float) $product->price }}" data-img="{{ $img }}"
+                      @disabled(($product->stock ?? 1) <= 0)
+                      class="shrink-0 bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 rounded-full px-gutter-md py-2 min-h-10 font-label text-label-md transition-colors">
+                      {{ ($product->stock ?? 1) <= 0 ? 'Habis' : '+ Keranjang' }}
+                    </button>
+                  @endunless
                 </div>
               </div>
             </article>
@@ -253,6 +259,7 @@
     @include('partials.testimonials')
 
     <!-- Info Lacak Pesanan & Konfirmasi Bayar -->
+    @unless ($isAdmin)
     <section class="max-w-7xl mx-auto px-gutter-lg pb-section">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
         <div id="lacak" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-xl shadow-sm flex flex-col gap-3 scroll-mt-24">
@@ -263,8 +270,8 @@
           <p class="font-body text-body-md text-on-surface-variant">
             Pesanan dikirim dengan kemasan aman menjaga suhu beku untuk seluruh area Batam Center, Nagoya, Tiban, dan sekitarnya.
           </p>
-          <a href="{{ route('products.index') }}" class="font-label text-label-lg text-primary hover:underline inline-flex items-center gap-1 mt-auto">
-            <span>Pesan Sekarang</span>
+          <a href="{{ route('orders.track') }}" class="font-label text-label-lg text-primary hover:underline inline-flex items-center gap-1 mt-auto">
+            <span>Lacak Pesanan Saya</span>
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
           </a>
         </div>
@@ -277,12 +284,13 @@
           <p class="font-body text-body-md text-on-surface-variant">
             Mendukung pembayaran QRIS, Transfer BCA, dan Mandiri. Jangan lupa gunakan kode voucher dari halaman Promo &amp; Deals sebelum checkout.
           </p>
-          <a href="{{ route('promo.index') }}#kode-voucher" class="font-label text-label-lg text-primary hover:underline inline-flex items-center gap-1 mt-auto">
-            <span>Ambil Kode Voucher</span>
+          <a href="{{ route('payment.confirm') }}" class="font-label text-label-lg text-primary hover:underline inline-flex items-center gap-1 mt-auto">
+            <span>Unggah Bukti Transfer</span>
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
           </a>
         </div>
       </div>
     </section>
+    @endunless
   </main>
 @endsection

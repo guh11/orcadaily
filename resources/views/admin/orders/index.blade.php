@@ -13,13 +13,16 @@
     ];
 @endphp
 
-<h1 class="h3 mb-4 text-gray-800">Daftar Pesanan</h1>
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Daftar Pesanan</h1>
+</div>
 
-@if (session('success'))
-    <div class="alert alert-success">{{ session('success') }}</div>
-@endif
+@include('admin.partials.alerts')
 @if (session('error'))
-    <div class="alert alert-danger">{{ session('error') }}</div>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+    </div>
 @endif
 
 {{-- Cari & filter --}}
@@ -69,17 +72,17 @@
                 <tbody>
                     @forelse ($orders as $order)
                     <tr>
-                        <td class="font-weight-bold">{{ $order->invoice_number }}</td>
+                        <td class="font-weight-bold text-nowrap">{{ $order->invoice_number }}</td>
                         <td>{{ $order->customer_name }}</td>
-                        <td>{{ $order->customer_phone }}</td>
-                        <td class="text-right">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</td>
-                        <td>
+                        <td class="text-nowrap">{{ $order->customer_phone }}</td>
+                        <td class="text-right text-nowrap">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</td>
+                        <td class="text-nowrap">
                             <span class="badge {{ $badge[$order->status] ?? 'badge-secondary' }}">
                                 {{ $order->status_label }}
                             </span>
                         </td>
-                        <td>{{ $order->created_at->format('d M Y') }}</td>
-                        <td class="text-center">
+                        <td class="text-nowrap">{{ $order->created_at->format('d M Y') }}</td>
+                        <td class="text-center text-nowrap">
                             <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-sm btn-primary">Detail</a>
                             <a href="{{ route('admin.orders.nota', $order) }}" target="_blank"
                                class="btn btn-sm btn-secondary">Nota</a>

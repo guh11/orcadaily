@@ -396,3 +396,129 @@ ul.orca-reviews-scroll {
   border: 1px solid #E5E7EB;
   border-radius: 16px;
 }
+
+
+/* Fokus keyboard & kursor interaktif */
+a:focus-visible,
+button:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2px solid #0F5132;
+  outline-offset: 2px;
+}
+
+button:not(:disabled),
+[role="button"] {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Bootstrap di dalam halaman pelanggan (biar tidak ketimpa preflight Tailwind) */
+.orca-bs-scope h1,
+.orca-bs-scope h2,
+.orca-bs-scope h3 {
+  font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+}
+
+.orca-bs-scope .form-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1F2937;
+  margin-bottom: 0.375rem;
+}
+
+.orca-bs-scope .form-control.is-invalid {
+  border-color: #BA1A1A;
+}
+
+.orca-bs-scope .btn {
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.orca-bs-scope .btn-primary {
+  background-color: #0F5132;
+  border-color: #0F5132;
+  color: #FFFFFF;
+}
+
+.orca-bs-scope .btn-primary:hover,
+.orca-bs-scope .btn-primary:focus-visible {
+  background-color: #0B3B24;
+  border-color: #0B3B24;
+}
+
+.orca-bs-scope .btn-outline-success {
+  --bs-btn-color: #0F5132;
+  --bs-btn-border-color: #0F5132;
+  --bs-btn-hover-bg: #0F5132;
+  --bs-btn-hover-border-color: #0F5132;
+}
+
+.orca-bs-scope .alert {
+  border-radius: 12px;
+}
+
+.orca-bs-scope .table > :not(caption) > * > * {
+  padding: 0.75rem;
+}
+
+.orca-bs-scope .card-header {
+  border-top-left-radius: 16px !important;
+  border-top-right-radius: 16px !important;
+}
+
+/* Badge status pembayaran */
+.orca-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.orca-status--paid { background: #DCFCE7; color: #166534; }
+.orca-status--wait { background: #FEF3C7; color: #92400E; }
+.orca-status--reject { background: #FEE2E2; color: #991B1B; }
+.orca-status--none { background: #F3F4F6; color: #374151; }
+
+/* Preview bukti transfer */
+.orca-proof-preview {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  background-color: #F4FBF8;
+  border: 1px dashed #CFEFE0;
+  border-radius: 12px;
+}
+
+/* Ringkasan checkout menempel di bawah navbar */
+.orca-sticky-summary {
+  position: sticky;
+  top: 96px;
+}
+
+@media (max-width: 991.98px) {
+  .orca-sticky-summary {
+    position: static;
+  }
+}
+
+.orca-profile-menu .dropdown-item.text-error {
+  color: #BA1A1A;
+}
+
+.orca-profile-menu .dropdown-item.text-error .orca-item-icon {
+  background-color: #FFEDEA;
+  color: #BA1A1A;
+}
+
+.orca-profile-menu .dropdown-item.text-error:hover .orca-item-icon {
+  background-color: #BA1A1A;
+  color: #FFFFFF;
+}

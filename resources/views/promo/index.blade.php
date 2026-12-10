@@ -5,6 +5,7 @@
 
 @section('content')
   @php
+    $isAdmin = auth()->check() && auth()->user()->isAdmin();
     $rupiah = fn ($amount) => 'Rp ' . number_format((float) $amount, 0, ',', '.');
   @endphp
 
@@ -78,12 +79,14 @@
                 <span class="font-label text-label-sm text-on-surface-variant">
                   Berlaku hingga {{ $deal->end_date->locale('id')->translatedFormat('d M Y, H:i') }} WIB &bull; Sisa {{ $deal->remaining_stock }} pcs
                 </span>
-                <button type="button"
-                  data-add-to-cart data-id="promo-{{ $deal->id }}" data-name="{{ $deal->product->name }}"
-                  data-price="{{ $deal->promo_price }}" data-img="{{ $deal->product->image_url }}"
-                  class="bg-primary text-on-primary hover:bg-primary-dark rounded-full px-gutter-lg py-gutter-sm min-h-11 font-label text-label-lg w-full transition-colors">
-                  + Keranjang Deal
-                </button>
+                @unless ($isAdmin)
+                  <button type="button"
+                    data-add-to-cart data-id="promo-{{ $deal->id }}" data-name="{{ $deal->product->name }}"
+                    data-price="{{ $deal->promo_price }}" data-img="{{ $deal->product->image_url }}"
+                    class="bg-primary text-on-primary hover:bg-primary-dark rounded-full px-gutter-lg py-gutter-sm min-h-11 font-label text-label-lg w-full transition-colors">
+                    + Keranjang Deal
+                  </button>
+                @endunless
               </div>
             </article>
           @endforeach
@@ -105,10 +108,10 @@
       @else
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
           @foreach ($specials as $promo)
-            <article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:shadow-md flex flex-col">
+            <article class="group bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-surface-enter flex flex-col">
               <div class="aspect-square overflow-hidden bg-surface-container-low relative">
                 <a href="{{ route('products.show', $promo->product->id) }}" class="block w-full h-full">
-                  <img src="{{ $promo->product->image_url }}" alt="{{ $promo->product->name }}" loading="lazy" class="w-full h-full object-cover">
+                  <img src="{{ $promo->product->image_url }}" alt="{{ $promo->product->name }}" loading="lazy" class="orca-product-img">
                 </a>
                 <span class="absolute top-3 left-3 bg-primary text-on-primary px-3 py-1 rounded-full font-label text-label-sm">
                   Hemat {{ $promo->discount_percent }}%
@@ -116,24 +119,26 @@
               </div>
               <div class="p-gutter-md flex flex-col gap-2 flex-1">
                 <span class="font-label text-label-sm text-primary uppercase">{{ $promo->product->category_name }}</span>
-                <h3 class="font-title text-title-md text-on-surface">
+                <h3 class="font-title text-title-md text-on-surface line-clamp-2">
                   <a href="{{ route('products.show', $promo->product->id) }}" class="hover:text-primary">{{ $promo->product->name }}</a>
                 </h3>
                 <div class="flex items-baseline gap-2">
                   <span class="font-headline text-title-lg text-primary tabular-nums">{{ $rupiah($promo->promo_price) }}</span>
                   <span class="font-body text-body-md text-on-surface-variant line-through tabular-nums">{{ $rupiah($promo->original_price) }}</span>
                 </div>
-                <div class="mt-auto pt-3 grid grid-cols-2 gap-2">
+                <div class="mt-auto pt-3 grid {{ $isAdmin ? 'grid-cols-1' : 'grid-cols-2' }} gap-2">
                   <a href="{{ route('products.show', $promo->product->id) }}"
-                    class="inline-flex items-center justify-center border border-outline-variant hover:border-primary rounded-full py-2 font-label text-label-md text-on-surface">
+                    class="inline-flex items-center justify-center border border-outline-variant hover:border-primary hover:text-primary rounded-full py-2 min-h-10 font-label text-label-md text-on-surface transition-colors">
                     Detail
                   </a>
-                  <button type="button"
-                    data-add-to-cart data-id="promo-{{ $promo->id }}" data-name="{{ $promo->product->name }}"
-                    data-price="{{ $promo->promo_price }}" data-img="{{ $promo->product->image_url }}"
-                    class="bg-primary text-on-primary hover:bg-primary-dark rounded-full py-2 font-label text-label-md">
-                    + Keranjang
-                  </button>
+                  @unless ($isAdmin)
+                    <button type="button"
+                      data-add-to-cart data-id="promo-{{ $promo->id }}" data-name="{{ $promo->product->name }}"
+                      data-price="{{ $promo->promo_price }}" data-img="{{ $promo->product->image_url }}"
+                      class="bg-primary text-on-primary hover:bg-primary-dark rounded-full py-2 min-h-10 font-label text-label-md transition-colors">
+                      + Keranjang
+                    </button>
+                  @endunless
                 </div>
               </div>
             </article>

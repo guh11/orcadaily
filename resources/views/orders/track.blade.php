@@ -80,7 +80,7 @@
                             </div>
                             <div class="mb-3">
                                 <label for="track-phone" class="form-label fw-semibold small text-dark">No. HP / WhatsApp</label>
-                                <input id="track-phone" type="text" name="phone" value="{{ request('phone') }}"
+                                <input id="track-phone" type="tel" name="phone" value="{{ request('phone') }}" autocomplete="tel"
                                        class="form-control" placeholder="08xxxxxxxxxx" required>
                             </div>
                             <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-semibold">
@@ -132,7 +132,7 @@
                                 </div>
                                 <div class="col-sm-4">
                                     <span class="text-muted d-block">Alamat Pengiriman</span>
-                                    <strong class="text-dark">{{ $order->shipping_address }}</strong>
+                                    <strong class="text-dark text-break">{{ $order->shipping_address }}</strong>
                                 </div>
                             </div>
 
@@ -148,7 +148,7 @@
                                     <tbody>
                                         @foreach ($order->items as $item)
                                             <tr>
-                                                <td class="ps-3 py-2 fw-medium">{{ $item->product->name ?? 'Produk tidak tersedia' }}</td>
+                                                <td class="ps-3 py-2 fw-medium text-break">{{ $item->product->name ?? 'Produk tidak tersedia' }}</td>
                                                 <td class="text-center py-2">{{ $item->quantity }}</td>
                                                 <td class="text-end pe-3 py-2">{{ $rupiah($item->subtotal) }}</td>
                                             </tr>
@@ -179,7 +179,7 @@
                                     @foreach ($steps as $key => $label)
                                         @php $done = $current !== false && array_search($key, $keys) <= $current; @endphp
                                         <div class="col-sm-6 col-md-3">
-                                            <div class="p-2.5 rounded-3 border h-100 d-flex align-items-center gap-2 {{ $done ? 'bg-success-subtle border-success-subtle text-success-emphasis' : 'bg-light text-muted' }}">
+                                            <div class="p-2 rounded-3 border h-100 d-flex align-items-center gap-2 {{ $done ? 'bg-success-subtle border-success-subtle text-success-emphasis' : 'bg-light text-muted' }}">
                                                 <i class="bi {{ $done ? 'bi-check-circle-fill' : 'bi-circle' }}"></i>
                                                 <span class="small fw-semibold">{{ $label }}</span>
                                             </div>
@@ -190,6 +190,9 @@
 
                             @if ($order->status === 'pending')
                                 <div class="mt-4 pt-3 border-top d-flex flex-wrap justify-content-end gap-2">
+                                    <a href="{{ route('payment.confirm', ['invoice' => $order->invoice_number]) }}" class="btn btn-primary btn-sm rounded-pill px-3">
+                                        <i class="bi bi-receipt me-1"></i> Konfirmasi Pembayaran
+                                    </a>
                                     <form action="{{ route('orders.cancel', $order) }}" method="POST"
                                           onsubmit="return confirm('Yakin ingin membatalkan pesanan {{ $order->invoice_number }}?')">
                                         @csrf
@@ -254,16 +257,16 @@
                                                     $isSelected = $order && $order->id === $hist->id;
                                                 @endphp
                                                 <tr class="{{ $isSelected ? 'table-success' : '' }}">
-                                                    <td class="ps-3 fw-bold font-mono small text-dark">{{ $hist->invoice_number }}</td>
-                                                    <td class="small text-muted">{{ $hist->created_at->format('d M Y, H:i') }}</td>
+                                                    <td class="ps-3 fw-bold font-mono small text-dark text-nowrap">{{ $hist->invoice_number }}</td>
+                                                    <td class="small text-muted text-nowrap">{{ $hist->created_at->format('d M Y, H:i') }}</td>
                                                     <td class="small">{{ $hist->items->sum('quantity') }} pcs</td>
-                                                    <td class="fw-semibold text-success small">{{ $rupiah($hist->grand_total) }}</td>
+                                                    <td class="fw-semibold text-success small text-nowrap">{{ $rupiah($hist->grand_total) }}</td>
                                                     <td>
                                                         <span class="badge rounded-pill {{ $badgeMap[$hist->status] ?? 'bg-secondary-subtle text-secondary-emphasis' }}">
                                                             {{ $hist->status_label }}
                                                         </span>
                                                     </td>
-                                                    <td class="text-end pe-3">
+                                                    <td class="text-end pe-3 text-nowrap">
                                                         <a href="{{ route('orders.track', ['invoice' => $hist->invoice_number, 'phone' => $hist->customer_phone]) }}#detail-lacak"
                                                            class="btn btn-sm {{ $isSelected ? 'btn-primary' : 'btn-outline-primary' }} rounded-pill px-3">
                                                             Lacak Detail

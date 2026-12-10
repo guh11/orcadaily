@@ -11,19 +11,25 @@
 
 <div class="card shadow mb-4">
     <div class="card-header py-3">
-        <form method="GET" action="{{ route('admin.reviews.index') }}" class="form-inline">
-            <input type="search" name="q" value="{{ $keyword }}" class="form-control form-control-sm mr-2 mb-2 mb-sm-0"
-                placeholder="Cari ulasan, pelanggan, atau produk">
-            <select name="rating" class="form-control form-control-sm mr-2 mb-2 mb-sm-0">
-                <option value="">Semua rating</option>
-                @foreach (range(5, 1) as $star)
-                    <option value="{{ $star }}" @selected((int) request('rating') === $star)>{{ $star }} bintang</option>
-                @endforeach
-            </select>
-            <button type="submit" class="btn btn-primary btn-sm mr-2"><i class="fas fa-search fa-sm"></i> Filter</button>
-            @if ($keyword || request()->filled('rating'))
-                <a href="{{ route('admin.reviews.index') }}" class="btn btn-light btn-sm">Reset</a>
-            @endif
+        <form method="GET" action="{{ route('admin.reviews.index') }}" class="form-row align-items-center">
+            <div class="col-md-5 mb-2 mb-md-0">
+                <input type="search" name="q" value="{{ $keyword }}" class="form-control form-control-sm"
+                    placeholder="Cari ulasan, pelanggan, atau produk">
+            </div>
+            <div class="col-md-3 mb-2 mb-md-0">
+                <select name="rating" class="custom-select custom-select-sm">
+                    <option value="">Semua rating</option>
+                    @foreach (range(5, 1) as $star)
+                        <option value="{{ $star }}" @selected((int) request('rating') === $star)>{{ $star }} bintang</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-4 d-flex" style="gap: 8px;">
+                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-search fa-sm mr-1"></i> Filter</button>
+                @if ($keyword || request()->filled('rating'))
+                    <a href="{{ route('admin.reviews.index') }}" class="btn btn-light btn-sm border">Reset</a>
+                @endif
+            </div>
         </form>
     </div>
     <div class="card-body">
