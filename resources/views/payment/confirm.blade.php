@@ -1,237 +1,270 @@
 @extends('layouts.app')
 
 @section('title', 'Konfirmasi Pembayaran')
-@section('description', 'Unggah bukti transfer Bank atau QRIS untuk pesanan Orca Daily Batam.')
+
+@push('styles')
+<style>
+    .pay-wrap { max-width: 1040px; margin: 0 auto; }
+    .pay-card { background: #fff; border: 1px solid #e8eceb; border-radius: 16px; margin-bottom: 20px; }
+    .pay-head { padding: 16px 20px; border-bottom: 1px solid #e8eceb; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .pay-body { padding: 20px; }
+    .pay-note { font-size: 13px; color: #6b7b76; }
+    .pay-label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .pay-input { display: block; width: 100%; padding: 10px 14px; border: 1px solid #d5e0dc; border-radius: 12px; background: #fff; }
+    .pay-input:focus { outline: none; border-color: #0c6b58; box-shadow: 0 0 0 3px rgba(12,107,88,.12); }
+    .pay-status { display: inline-block; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+    .st-unpaid { background: #eef1f0; color: #4b5b56; }
+    .st-waiting_verification { background: #fff3cd; color: #7a5b00; }
+    .st-paid { background: #d1f2e0; color: #0b5a3a; }
+    .st-rejected { background: #fde2e2; color: #9b1c1c; }
+    .pay-steps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .pay-step { flex: 1; min-width: 150px; background: #f4f9f7; border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+    .pay-step b { color: #0c6b58; }
+    .method-tabs { display: flex; gap: 10px; margin-bottom: 14px; }
+    .method-tabs label { flex: 1; cursor: pointer; margin: 0; }
+    .method-tabs input { position: absolute; opacity: 0; }
+    .method-tabs span { display: block; text-align: center; padding: 12px; border: 1px solid #d5e0dc; border-radius: 12px; font-weight: 600; }
+    .method-tabs input:checked + span { border-color: #0c6b58; background: #e6f2ef; color: #0c6b58; box-shadow: 0 0 0 3px rgba(12,107,88,.12); }
+    .dest-box { background: #f4f9f7; border-radius: 12px; padding: 16px; }
+    .dest-number { font-size: 24px; font-weight: 800; letter-spacing: 1px; color: #0c6b58; }
+    .qr-fake { width: 180px; height: 180px; margin: 0 auto; border: 8px solid #111; border-radius: 8px;
+        background: repeating-conic-gradient(#111 0% 25%, #fff 0% 50%) 0 0 / 24px 24px; }
+    .pay-proof { max-width: 100%; max-height: 260px; border-radius: 12px; border: 1px solid #e8eceb; }
+    .pay-total { font-size: 24px; font-weight: 800; color: #0c6b58; }
+</style>
+@endpush
 
 @section('content')
 @php
-    $rupiah = fn ($amount) => 'Rp ' . number_format((float) $amount, 0, ',', '.');
-    $payment = $order?->payment;
-    $statusMap = [
-        'paid'                 => ['Valid / Lunas', 'orca-status--paid', 'bi-check-circle-fill'],
-        'waiting_verification' => ['Menunggu Verifikasi', 'orca-status--wait', 'bi-hourglass-split'],
-        'rejected'             => ['Tidak Valid', 'orca-status--reject', 'bi-x-circle-fill'],
+    $statusLabel = [
+        'unpaid'               => 'Belum dibayar',
+        'waiting_verification' => 'Menunggu verifikasi',
+        'paid'                 => 'Lunas',
+        'rejected'             => 'Ditolak',
     ];
-    $status = $statusMap[$payment->status ?? ''] ?? ['Belum Dibayar', 'orca-status--none', 'bi-clock'];
-    $canUpload = $order && $order->status !== 'cancelled' && ($payment->status ?? null) !== 'paid';
+    $payment = $order?->payment;
+    $currentStatus = $payment->status ?? 'unpaid';
+    $selected = old('payment_method', $payment->payment_method ?? 'bank_transfer');
 @endphp
 
-<main class="flex-1 -mt-16 orca-bs-scope">
-    <section class="bg-primary-dark text-on-primary-dark pt-28 pb-4 border-b border-white/10">
-        <div class="container">
-            <div class="pb-2">
-                <span class="font-label text-label-md text-lime-fresh text-uppercase">Pembayaran</span>
-                <h1 class="font-display text-headline-lg text-white mt-1 mb-1">Konfirmasi Pembayaran</h1>
-                <p class="font-body text-body-md text-frost-mint mb-0">
-                    Cari pesanan dengan nomor invoice, lalu unggah foto bukti transfer Bank atau QRIS.
-                </p>
-            </div>
-        </div>
-    </section>
+<div class="pay-wrap">
+    <div class="mb-4">
+        <h3 class="mb-1">Konfirmasi Pembayaran</h3>
+        <div class="pay-note">Transfer sesuai total, lalu unggah bukti pembayaranmu di sini.</div>
+    </div>
 
-    <div class="container py-4 py-lg-5">
-        @if (session('success'))
-            <div class="alert alert-success d-flex align-items-center gap-2 mb-4" role="alert">
-                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                <div>{{ session('success') }}</div>
+    @if (session('success')) <div class="alert alert-success">{{ session('success') }}</div> @endif
+    @if (session('error')) <div class="alert alert-danger">{{ session('error') }}</div> @endif
+    @if ($errors->any())
+        <div class="alert alert-danger"><ul class="mb-0">
+            @foreach ($errors->all() as $err) <li>{{ $err }}</li> @endforeach
+        </ul></div>
+    @endif
+        @if (!$order)
+        @auth
+        <div class="pay-card">
+            <div class="pay-head"><i class="bi bi-hourglass-split"></i> Menunggu Pembayaran
+                <span class="badge bg-secondary ms-auto">{{ $pendingOrders->count() }}</span>
             </div>
-        @endif
-        @if (session('error'))
-            <div class="alert alert-warning d-flex align-items-center gap-2 mb-4" role="alert">
-                <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-                <div>{{ session('error') }}</div>
-            </div>
-        @endif
-
-        <div class="row g-4 align-items-start">
-            {{-- Cari invoice --}}
-            <div class="col-lg-4">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-white border-bottom py-3 px-4">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="orca-icon-box"><i class="bi bi-search" aria-hidden="true"></i></span>
-                            <div>
-                                <h2 class="h6 fw-bold mb-0 text-dark">Cari Pesanan</h2>
-                                <small class="text-muted">Masukkan nomor invoice pesananmu</small>
+            <div class="pay-body">
+                @forelse ($pendingOrders as $o)
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-2 border-bottom">
+                        <div>
+                            <div class="fw-bold">{{ $o->invoice_number }}</div>
+                            <div class="pay-note">
+                                {{ $o->items->count() }} item · Rp {{ number_format($o->grand_total, 0, ',', '.') }}
+                                · Batas bayar {{ $o->created_at->copy()->addHours(24)->format('d M H:i') }}
                             </div>
                         </div>
+                        <a href="{{ route('payment.confirm', ['invoice' => $o->invoice_number]) }}"
+                           class="btn btn-primary btn-sm rounded-pill px-3">Bayar</a>
                     </div>
-                    <div class="card-body p-4">
-                        <form action="{{ route('payment.confirm') }}" method="GET">
-                            <label for="invoice" class="form-label">No. Invoice</label>
-                            <input id="invoice" type="text" name="invoice" value="{{ request('invoice') }}"
-                                   class="form-control mb-3" placeholder="Contoh: INV-20261209-0001" required>
-                            <button type="submit" class="btn btn-primary w-100 rounded-pill py-2">
-                                <i class="bi bi-search me-1" aria-hidden="true"></i> Cari Invoice
-                            </button>
-                        </form>
+                @empty
+                    <div class="pay-note">Tidak ada pesanan yang menunggu pembayaran.</div>
+                @endforelse
+            </div>
+        </div>
 
-                        <div class="rounded-3 p-3 mt-4 small" style="background: #F4FBF8;">
-                            <div class="fw-semibold text-dark mb-1">Metode yang Didukung</div>
-                            <div class="text-muted">QRIS, Transfer BCA, dan Mandiri. Info rekening dapat ditanyakan via WhatsApp +62 812-7000-4521.</div>
+        <div class="pay-card">
+            <div class="pay-head"><i class="bi bi-clock-history"></i> Riwayat Pembayaran
+                <span class="badge bg-secondary ms-auto">{{ $historyOrders->count() }}</span>
+            </div>
+            <div class="pay-body">
+                @forelse ($historyOrders as $o)
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-2 border-bottom">
+                        <div>
+                            <div class="fw-bold">{{ $o->invoice_number }}</div>
+                            <div class="pay-note">
+                                {{ $o->created_at->format('d M Y H:i') }} · Rp {{ number_format($o->grand_total, 0, ',', '.') }}
+                            </div>
                         </div>
+                        <span class="pay-status st-{{ $o->payment->status }}">{{ $statusLabel[$o->payment->status] ?? $o->payment->status }}</span>
                     </div>
+                @empty
+                    <div class="pay-note">Belum ada riwayat pembayaran.</div>
+                @endforelse
+            </div>
+        </div>
+        @endauth
+
+        @guest
+        <div class="pay-card">
+            <div class="pay-head"><i class="bi bi-search"></i> Cari Pesanan</div>
+            <div class="pay-body">
+                <div class="pay-note mb-3">Masuk ke akunmu untuk melihat pesanan yang belum dibayar, atau masukkan nomor invoice.</div>
+                <form action="{{ route('payment.confirm') }}" method="GET" class="d-flex gap-2">
+                    <input type="text" name="invoice" class="pay-input" placeholder="INV-20261201-0001" required>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Cari</button>
+                </form>
+            </div>
+        </div>
+        @endguest
+    @endif
+
+    @if ($order)
+    <div class="pay-steps">
+        <div class="pay-step"><b>1.</b> Pesanan dibuat</div>
+        <div class="pay-step"><b>2.</b> Transfer / scan QRIS</div>
+        <div class="pay-step"><b>3.</b> Unggah bukti</div>
+        <div class="pay-step"><b>4.</b> Admin verifikasi</div>
+    </div>
+    <div class="row g-4">
+        {{-- KIRI: ringkasan + cara bayar --}}
+        <div class="col-lg-5">
+            <div class="pay-card">
+                <div class="pay-head"><i class="bi bi-receipt"></i> Ringkasan Pesanan</div>
+                <div class="pay-body">
+                    @if ($order)
+                        <div class="pay-note">Invoice</div>
+                        <div class="fw-bold mb-2">{{ $order->invoice_number }}</div>
+                        <span class="pay-status st-{{ $currentStatus }} mb-3">{{ $statusLabel[$currentStatus] ?? $currentStatus }}</span>
+                        <hr>
+                        @foreach ($order->items as $item)
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>{{ $item->product->name ?? 'Produk' }} × {{ $item->quantity }}</span>
+                            </div>
+                        @endforeach
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold">Total dibayar</span>
+                            <span class="pay-total">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</span>
+                        </div>
+                    @else
+                        <div class="pay-note">Pesanan belum ditemukan. Buka halaman ini dari tombol "Bayar Sekarang" setelah checkout, atau tambahkan <code>?invoice=NOMOR_INVOICE</code> di alamat.</div>
+                    @endif
                 </div>
             </div>
 
-            <div class="col-lg-8">
-                @if (! request()->filled('invoice'))
-                    {{-- Belum mencari --}}
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-body p-4 p-md-5 text-center">
-                            <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-                                 style="width: 56px; height: 56px; background: #E8F5EE; color: #0F5132;">
-                                <i class="bi bi-receipt fs-4" aria-hidden="true"></i>
-                            </div>
-                            <h2 class="h6 fw-bold text-dark mb-1">Belum Ada Invoice Dipilih</h2>
-                            <p class="text-muted small mb-0 mx-auto" style="max-width: 420px;">
-                                Nomor invoice bisa dilihat setelah checkout berhasil atau di halaman
-                                <a href="{{ route('orders.track') }}" class="text-success fw-semibold">Pesanan Saya</a>.
-                            </p>
-                        </div>
-                    </div>
-                @elseif (! $order)
-                    <div class="alert alert-danger d-flex align-items-center gap-2 mb-0" role="alert">
-                        <i class="bi bi-exclamation-circle-fill fs-5" aria-hidden="true"></i>
-                        <div>Invoice <strong>{{ request('invoice') }}</strong> tidak ditemukan. Periksa kembali nomor invoice-mu.</div>
-                    </div>
-                @else
-                    {{-- Ringkasan pesanan --}}
-                    <div class="card border-0 shadow-sm mb-4">
-                        <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                            <div>
-                                <span class="text-muted small d-block">Invoice</span>
-                                <span class="fw-bold text-dark font-mono">{{ $order->invoice_number }}</span>
-                            </div>
-                            <span class="orca-status {{ $status[1] }}">
-                                <i class="bi {{ $status[2] }}" aria-hidden="true"></i> {{ $status[0] }}
-                            </span>
-                        </div>
-                        <div class="card-body p-4">
-                            <div class="row g-3 small mb-3">
-                                <div class="col-sm-4">
-                                    <span class="text-muted d-block">Pemesan</span>
-                                    <strong class="text-dark text-break">{{ $order->customer_name }}</strong>
-                                </div>
-                                <div class="col-sm-4">
-                                    <span class="text-muted d-block">Status Pesanan</span>
-                                    <strong class="text-dark">{{ $order->status_label }}</strong>
-                                </div>
-                                <div class="col-sm-4">
-                                    <span class="text-muted d-block">Total Tagihan</span>
-                                    <strong class="text-success fs-5">{{ $rupiah($order->grand_total) }}</strong>
-                                </div>
-                            </div>
-
-                            <div class="table-responsive border rounded-3">
-                                <table class="table table-sm align-middle mb-0">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th class="ps-3">Produk</th>
-                                            <th class="text-center">Qty</th>
-                                            <th class="text-end pe-3">Subtotal</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach ($order->items as $item)
-                                            <tr>
-                                                <td class="ps-3 text-break">{{ $item->product->name ?? 'Produk tidak tersedia' }}</td>
-                                                <td class="text-center">{{ $item->quantity }}</td>
-                                                <td class="text-end pe-3 text-nowrap">{{ $rupiah($item->subtotal) }}</td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            @if (($payment->status ?? null) === 'rejected' && $payment->notes)
-                                <div class="alert alert-danger small mt-3 mb-0">
-                                    <strong>Catatan admin:</strong> {{ $payment->notes }}
-                                </div>
-                            @endif
-                        </div>
+            <div class="pay-card">
+                <div class="pay-head"><i class="bi bi-wallet2"></i> Cara Bayar</div>
+                <div class="pay-body">
+                    <div class="method-tabs">
+                        <label><input type="radio" name="tab_method" value="bca" @checked($selected !== 'qris')><span>BCA</span></label>
+                        <label><input type="radio" name="tab_method" value="mandiri"><span>Mandiri</span></label>
+                        <label><input type="radio" name="tab_method" value="qris" @checked($selected === 'qris')><span>QRIS</span></label>
                     </div>
 
-                    {{-- Form unggah bukti --}}
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-header bg-white border-bottom py-3 px-4">
-                            <h2 class="h6 fw-bold mb-0 text-dark">
-                                {{ $payment?->payment_proof ? 'Unggah Ulang Bukti Transfer' : 'Unggah Bukti Transfer' }}
-                            </h2>
-                        </div>
-                        <div class="card-body p-4">
-                            @if (! $canUpload)
-                                <p class="text-muted small mb-0">
-                                    {{ $order->status === 'cancelled'
-                                        ? 'Pesanan ini sudah dibatalkan, jadi tidak perlu mengunggah bukti transfer.'
-                                        : 'Pembayaran untuk invoice ini sudah diverifikasi lunas. Terima kasih!' }}
-                                </p>
-                            @else
-                                <form action="{{ route('payment.confirm.store') }}" method="POST" enctype="multipart/form-data" id="proof-form">
-                                    @csrf
-                                    <input type="hidden" name="invoice_number" value="{{ $order->invoice_number }}">
-
-                                    <label class="form-label">Metode Pembayaran</label>
-                                    <div class="row g-2 mb-3">
-                                        @foreach (['bank_transfer' => ['Transfer Bank', 'bi-bank'], 'qris' => ['QRIS', 'bi-qr-code']] as $value => [$label, $icon])
-                                            <div class="col-6">
-                                                <input type="radio" class="btn-check" name="payment_method" id="pm-{{ $value }}" value="{{ $value }}"
-                                                       @checked(old('payment_method', $payment->payment_method ?? 'bank_transfer') === $value)>
-                                                <label class="btn btn-outline-success w-100 rounded-3 py-2" for="pm-{{ $value }}">
-                                                    <i class="bi {{ $icon }} me-1" aria-hidden="true"></i> {{ $label }}
-                                                </label>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                    @error('payment_method') <div class="text-danger small mb-2">{{ $message }}</div> @enderror
-
-                                    <label for="payment_proof" class="form-label">Foto Bukti Transfer</label>
-                                    <input type="file" id="payment_proof" name="payment_proof" accept="image/jpeg,image/png,image/webp"
-                                           class="form-control @error('payment_proof') is-invalid @enderror" required>
-                                    @error('payment_proof') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                    <div class="form-text">Format JPG, PNG, atau WEBP. Maksimal 2 MB.</div>
-
-                                    <img id="proof-preview" src="{{ $payment?->payment_proof ? asset('storage/' . $payment->payment_proof) : '' }}"
-                                         alt="Pratinjau bukti transfer" class="orca-proof-preview mt-3 {{ $payment?->payment_proof ? '' : 'd-none' }}">
-
-                                    <div class="d-flex justify-content-end mt-4">
-                                        <button type="submit" id="btn-proof" class="btn btn-primary rounded-pill px-4 py-2">
-                                            <i class="bi bi-cloud-arrow-up me-1" aria-hidden="true"></i> Kirim Bukti Transfer
-                                        </button>
-                                    </div>
-                                </form>
-                            @endif
-                        </div>
+                    {{-- CONTOH: ganti dengan data asli sebelum final --}}
+                                       <div id="dest-bca" class="dest-box">
+                        <div class="pay-note">Bank BCA (data contoh)</div>
+                        <div class="dest-number">12345678</div>
+                        <div class="pay-note">a.n. Orca Daily (contoh)</div>
                     </div>
-                @endif
+                    <div id="dest-mandiri" class="dest-box" style="display:none">
+                        <div class="pay-note">Bank Mandiri (data contoh)</div>
+                        <div class="dest-number">87654321</div>
+                        <div class="pay-note">a.n. Orca Daily (contoh)</div>
+                    </div>
+                    <div id="dest-qris" class="dest-box text-center" style="display:none">
+                        <div class="qr-fake mb-2"></div>
+                        <div class="pay-note">QRIS contoh (bukan QR asli)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- KANAN: form unggah --}}
+        <div class="col-lg-7">
+            @if ($payment && $payment->status === 'rejected')
+                <div class="alert alert-danger">
+                    Bukti pembayaran sebelumnya ditolak. Silakan unggah ulang bukti yang benar.
+                    @if ($payment->notes) <div class="mt-1"><strong>Catatan admin:</strong> {{ $payment->notes }}</div> @endif
+                </div>
+            @endif
+
+            <div class="pay-card">
+                <div class="pay-head"><i class="bi bi-upload"></i> {{ $payment ? 'Unggah ulang bukti pembayaran' : 'Unggah bukti pembayaran' }}</div>
+                <div class="pay-body">
+                    @if ($payment && $payment->status === 'paid')
+                        <div class="text-success fw-semibold">Pembayaran sudah diverifikasi lunas. Terima kasih!</div>
+                    @else
+                    <form action="{{ route('payment.confirm.store') }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <div class="mb-3">
+                            <label class="pay-label">Nomor Invoice</label>
+                            <input type="text" name="invoice_number" class="pay-input"
+                                   value="{{ old('invoice_number', $order->invoice_number ?? request('invoice')) }}"
+                                   placeholder="INV-20261201-0001" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="pay-label">Metode yang kamu pakai</label>
+                            <select name="payment_method" id="payment_method" class="pay-input" required>
+                                <option value="bank_transfer" @selected($selected !== 'qris')>Transfer Bank</option>
+                                <option value="qris" @selected($selected === 'qris')>QRIS</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="pay-label">Foto Bukti Pembayaran</label>
+                            <input type="file" name="payment_proof" id="payment_proof" class="pay-input"
+                                   accept="image/jpeg,image/png,image/webp" required>
+                            <div class="pay-note mt-1">JPG, PNG, atau WEBP. Maksimal 2 MB.</div>
+                            <img id="proof-preview" class="pay-proof mt-2" style="display:none" alt="Pratinjau">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill py-2">
+                            <i class="bi bi-upload me-1"></i> Kirim Bukti Pembayaran
+                        </button>
+                    </form>
+                    @endif
+
+                    @if ($payment && $payment->payment_proof)
+                        <hr>
+                        <div class="pay-note mb-2">Bukti yang sudah terkirim</div>
+                        <img src="{{ asset('storage/' . $payment->payment_proof) }}" alt="Bukti pembayaran" class="pay-proof">
+                    @endif
+                </div>
             </div>
         </div>
     </div>
-</main>
-@endsection
+    @endif
+</div>
 
-@push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        var input = document.getElementById('payment_proof');
-        var preview = document.getElementById('proof-preview');
-        var form = document.getElementById('proof-form');
-        if (!input || !form) return;
+    (function () {
+        const tabs = document.querySelectorAll('input[name="tab_method"]');
+                const bca = document.getElementById('dest-bca');
+        const mandiri = document.getElementById('dest-mandiri');
+        const qris = document.getElementById('dest-qris');
+        const select = document.getElementById('payment_method');
+            if (!select) return;
+        function show(v) {
+            bca.style.display = v === 'bca' ? 'block' : 'none';
+            mandiri.style.display = v === 'mandiri' ? 'block' : 'none';
+            qris.style.display = v === 'qris' ? 'block' : 'none';
+            // controller hanya menerima bank_transfer atau qris
+            if (select) select.value = v === 'qris' ? 'qris' : 'bank_transfer';
+        }
+        tabs.forEach(t => t.addEventListener('change', () => show(t.value)));
+        const checked = document.querySelector('input[name="tab_method"]:checked');
+        show(checked ? checked.value : 'bca');
 
-        // Pratinjau foto sebelum dikirim
-        input.addEventListener('change', function () {
-            var file = input.files[0];
-            if (!file) return;
-            preview.src = URL.createObjectURL(file);
-            preview.classList.remove('d-none');
+        const file = document.getElementById('payment_proof');
+        const prev = document.getElementById('proof-preview');
+        if (file) file.addEventListener('change', () => {
+            const f = file.files[0];
+            if (!f) { prev.style.display = 'none'; return; }
+            prev.src = URL.createObjectURL(f);
+            prev.style.display = 'block';
         });
-
-        // Cegah kirim dobel
-        form.addEventListener('submit', function () {
-            var btn = document.getElementById('btn-proof');
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Mengunggah...';
-        });
-    });
+    })();
 </script>
-@endpush
+@endsection

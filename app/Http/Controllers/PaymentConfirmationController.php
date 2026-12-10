@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 
 class PaymentConfirmationController extends Controller
 {
-    public function index(Request $request)
+        public function index(Request $request)
     {
         if (auth()->check() && auth()->user()->isAdmin()) {
             return redirect()->route('admin.dashboard')->with('error', 'Akun Admin tidak dapat mengakses halaman konfirmasi pembayaran pelanggan.');
@@ -23,7 +23,29 @@ class PaymentConfirmationController extends Controller
                 ->first();
         }
 
-        return view('payment.confirm', compact('order'));
+        $pendingOrders = collect();
+        $historyOrders = collect();
+
+        if (auth()->check()) {
+            $myOrders = Order::with(['payment', 'items'])
+                ->where('user_id', auth()->id())
+                ->where('status', '!=', 'cancelled')
+                ->latest()
+                ->get();
+
+            // Belum dibayar / bukti ditolak, dan belum lewat 24 jam
+            $pendingOrders = $myOrders->filter(function ($o) {
+                $belumBayar = !$o->payment || in_array($o->payment->status, ['unpaid', 'rejected']);
+                return $belumBayar && $o->created_at->gt(now()->subHours(24));
+            })->values();
+
+            // Sudah unggah bukti atau lunas
+            $historyOrders = $myOrders->filter(function ($o) {
+                return $o->payment && in_array($o->payment->status, ['waiting_verification', 'paid']);
+            })->values();
+        }
+
+        return view('payment.confirm', compact('order', 'pendingOrders', 'historyOrders'));
     }
 
     public function store(Request $request)
