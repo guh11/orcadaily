@@ -59,6 +59,7 @@
         @endif
 
         <div class="row g-4 align-items-start">
+            @if (! $order)
             {{-- Form Lacak Pesanan --}}
             <div class="col-lg-4">
                 <div class="card shadow-sm border-0">
@@ -95,9 +96,9 @@
                     </div>
                 </div>
             </div>
-
+            @endif
             {{-- Detail Pelacakan & Riwayat Pesanan --}}
-            <div class="col-lg-8 d-flex flex-column gap-4">
+            <div class="{{ $order ? 'col-lg-8 mx-auto' : 'col-lg-8' }} d-flex flex-column gap-4">
                 @if ($searched && ! $order)
                     <div class="alert alert-danger rounded-4 mb-0 d-flex align-items-center gap-2">
                         <i class="bi bi-exclamation-circle-fill fs-5"></i>
@@ -110,6 +111,9 @@
                         $keys = array_keys($steps);
                         $current = array_search($order->status, $keys);
                     @endphp
+                    <a href="{{ route('orders.track') }}" class="btn btn-link text-decoration-none px-0 align-self-start">
+                        <i class="bi bi-arrow-left me-1"></i> Kembali ke Pesanan Saya
+                    </a>                
                     <div class="card shadow-sm border-0" id="detail-lacak">
                         <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
                             <div>
@@ -206,7 +210,7 @@
                         </div>
                     </div>
                 @endif
-
+                @if (! $order)
                 {{-- Riwayat Pesanan Saya --}}
                 <div class="card shadow-sm border-0">
                     <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
@@ -300,6 +304,7 @@
                         @endauth
                     </div>
                 </div>
+                 @endif
             </div>
         </div>
     </div>
