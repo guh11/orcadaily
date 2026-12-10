@@ -63,40 +63,74 @@
           <span class="hidden sm:inline">{{ auth()->check() ? \Illuminate\Support\Str::words(auth()->user()->name, 1, '') : 'Profil' }}</span>
           <i class="bi bi-chevron-down text-[11px] leading-none orca-profile-chevron" aria-hidden="true"></i>
         </button>
+
         <ul class="dropdown-menu dropdown-menu-end orca-profile-menu" aria-labelledby="profileDropdownBtn">
           @auth
             <li class="px-3 py-2 border-b border-outline-variant mb-1">
               <p class="font-title text-label-lg text-on-surface truncate mb-0">{{ auth()->user()->name }}</p>
               <p class="font-body text-label-sm text-on-surface-variant truncate mb-0">{{ auth()->user()->email }}</p>
             </li>
-          @endauth  
-          <li>
-            <a class="dropdown-item {{ request()->routeIs('payment.confirm*') ? 'active' : '' }}" href="{{ route('payment.confirm') }}">
-              <span class="orca-item-icon"><i class="bi bi-wallet2" aria-hidden="true"></i></span>
-              <span class="flex flex-col">
-                <span class="leading-tight">Konfirmasi Bayar</span>
-                <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Bayar &amp; Unggah Bukti</span>
-              </span>
-            </a>
-          </li>
-          <li>
-            <a class="dropdown-item {{ request()->routeIs('orders.track') ? 'active' : '' }}" href="{{ route('orders.track') }}">
-              <span class="orca-item-icon"><i class="bi bi-bag-check" aria-hidden="true"></i></span>
-              <span class="flex flex-col">
-                <span class="leading-tight">Pesanan Saya</span>
-                <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Riwayat &amp; Lacak Pesanan</span>
-              </span>
-            </a>
-          </li>
-          <li class="mt-1">
-            <a class="dropdown-item {{ request()->routeIs('user.profile') ? 'active' : '' }}" href="{{ route('user.profile') }}">
-              <span class="orca-item-icon"><i class="bi bi-person-gear" aria-hidden="true"></i></span>
-              <span class="flex flex-col">
-                <span class="leading-tight">Profil Saya</span>
-                <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Pengaturan &amp; Edit Akun</span>
-              </span>
-            </a>
-          </li>
+          @endauth
+          @if ($isAdmin)
+            <li>
+              <a class="dropdown-item" href="{{ route('admin.dashboard') }}">
+                <span class="orca-item-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+                <span class="flex flex-col">
+                  <span class="leading-tight">Kembali ke Dashboard Admin</span>
+                  <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Kelola Toko &amp; Transaksi</span>
+                </span>
+              </a>
+            </li>
+          @else
+            <li>
+              <a class="dropdown-item {{ request()->routeIs('orders.track') ? 'active' : '' }}" href="{{ route('orders.track') }}">
+                <span class="orca-item-icon"><i class="bi bi-bag-check" aria-hidden="true"></i></span>
+                <span class="flex flex-col">
+                  <span class="leading-tight">Pesanan Saya</span>
+                  <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Riwayat &amp; Lacak Pesanan</span>
+                </span>
+              </a>
+            </li>
+            <li class="mt-1">
+              <a class="dropdown-item {{ request()->routeIs('payment.confirm') ? 'active' : '' }}" href="{{ route('payment.confirm') }}">
+                <span class="orca-item-icon"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+                <span class="flex flex-col">
+                  <span class="leading-tight">Konfirmasi Pembayaran</span>
+                  <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Unggah Bukti Transfer</span>
+                </span>
+              </a>
+            </li>
+          @endif
+          @auth
+            <li class="mt-1">
+              <a class="dropdown-item {{ request()->routeIs('user.profile') ? 'active' : '' }}" href="{{ route('user.profile') }}">
+                <span class="orca-item-icon"><i class="bi bi-person-gear" aria-hidden="true"></i></span>
+                <span class="flex flex-col">
+                  <span class="leading-tight">Profil Saya</span>
+                  <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Pengaturan &amp; Edit Akun</span>
+                </span>
+              </a>
+            </li>
+            <li class="mt-1 pt-1 border-t border-outline-variant">
+              <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="dropdown-item text-error">
+                  <span class="orca-item-icon"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+                  <span class="leading-tight">Keluar Akun</span>
+                </button>
+              </form>
+            </li>
+          @else
+            <li class="mt-1 pt-1 border-t border-outline-variant">
+              <a class="dropdown-item" href="{{ route('login') }}">
+                <span class="orca-item-icon"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i></span>
+                <span class="flex flex-col">
+                  <span class="leading-tight">Masuk / Daftar</span>
+                  <span class="font-normal text-[11px] text-on-surface-variant leading-tight mt-0.5">Simpan riwayat &amp; tulis ulasan</span>
+                </span>
+              </a>
+            </li>
+          @endauth
         </ul>
       </div>
 
@@ -115,8 +149,6 @@
         <span>Promo &amp; Deals</span>
         <span class="bg-promo-accent text-white px-2 py-0.5 rounded-full font-label text-label-sm">HOT</span>
       </a>
-      <a href="{{ route('payment.confirm') }}" class="px-4 py-2.5 rounded-lg font-label text-label-lg {{ request()->routeIs('payment.confirm*') ? 'bg-frost-mint text-on-frost-mint' : 'text-on-surface hover:bg-surface-container-low' }}">Konfirmasi Bayar</a>
-
       <div class="pt-2 mt-2 border-t border-outline-variant grid grid-cols-2 gap-2">
         @if ($isAdmin)
           <a href="{{ route('admin.dashboard') }}" class="col-span-2 text-center px-4 py-2 rounded-full bg-primary text-on-primary font-label text-label-md">Kembali ke Dashboard Admin</a>
