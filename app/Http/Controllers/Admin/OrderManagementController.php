@@ -13,7 +13,7 @@ class OrderManagementController extends Controller
 {
     public function index(Request $request)
     {
-        $orders = Order::query()
+        $orders = Order::with('payment')
             ->when($request->filled('q'), function ($query) use ($request) {
                 $q = trim($request->q);
                 $query->where(function ($sub) use ($q) {
@@ -34,7 +34,7 @@ class OrderManagementController extends Controller
 
     public function show(Order $order)
     {
-        $order->load('items.product');
+        $order->load(['items.product', 'payment']);
 
         return view('admin.orders.show', compact('order'));
     }
@@ -48,6 +48,12 @@ class OrderManagementController extends Controller
         // Pesanan yang sudah dibatalkan stoknya sudah dikembalikan, jadi dikunci
         if ($order->status === 'cancelled') {
             return back()->with('error', 'Pesanan yang sudah dibatalkan tidak bisa diubah statusnya.');
+        }
+
+        // Pesanan hanya boleh diselesaikan jika pembayaran sudah lunas/terverifikasi
+        $order->loadMissing('payment');
+        if ($data['status'] === 'completed' && (! $order->payment || $order->payment->status !== 'paid')) {
+            return back()->with('error', 'Verifikasi pembayaran terlebih dahulu sebelum menyelesaikan pesanan.');
         }
 
         DB::transaction(function () use ($order, $data) {

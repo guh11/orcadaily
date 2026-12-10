@@ -119,7 +119,7 @@
   <div class="min-h-screen flex flex-col">
     @include('partials.customer-header')
 
-    @if (request()->routeIs('orders.checkout', 'orders.success'))
+    @if (request()->routeIs('orders.checkout', 'orders.success', 'payment.confirm'))
       <main class="container py-4 py-lg-5 flex-1 orca-bs-scope">
         @yield('content')
       </main>

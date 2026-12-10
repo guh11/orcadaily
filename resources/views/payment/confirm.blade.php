@@ -4,10 +4,10 @@
 
 @push('styles')
 <style>
-    .pay-wrap { max-width: 1040px; margin: 0 auto; }
-    .pay-card { background: #fff; border: 1px solid #e8eceb; border-radius: 16px; margin-bottom: 20px; }
-    .pay-head { padding: 16px 20px; border-bottom: 1px solid #e8eceb; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .pay-body { padding: 20px; }
+    .pay-wrap { max-width: 1140px; margin: 0 auto; }
+    .pay-card { background: #fff; border: 1px solid #e8eceb; border-radius: 16px; margin-bottom: 16px; }
+    .pay-head { padding: 14px 18px; border-bottom: 1px solid #e8eceb; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .pay-body { padding: 18px; }
     .pay-note { font-size: 13px; color: #6b7b76; }
     .pay-label { display: block; font-weight: 600; margin-bottom: 6px; }
     .pay-input { display: block; width: 100%; padding: 10px 14px; border: 1px solid #d5e0dc; border-radius: 12px; background: #fff; }
@@ -17,8 +17,8 @@
     .st-waiting_verification { background: #fff3cd; color: #7a5b00; }
     .st-paid { background: #d1f2e0; color: #0b5a3a; }
     .st-rejected { background: #fde2e2; color: #9b1c1c; }
-    .pay-steps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-    .pay-step { flex: 1; min-width: 150px; background: #f4f9f7; border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+    .pay-steps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .pay-step { flex: 1; min-width: 140px; background: #f4f9f7; border-radius: 12px; padding: 10px 14px; font-size: 13px; }
     .pay-step b { color: #0c6b58; }
     .method-tabs { display: flex; gap: 10px; margin-bottom: 14px; }
     .method-tabs label { flex: 1; cursor: pointer; margin: 0; }
@@ -31,6 +31,16 @@
         background: repeating-conic-gradient(#111 0% 25%, #fff 0% 50%) 0 0 / 24px 24px; }
     .pay-proof { max-width: 100%; max-height: 260px; border-radius: 12px; border: 1px solid #e8eceb; }
     .pay-total { font-size: 24px; font-weight: 800; color: #0c6b58; }
+
+    @media (max-width: 575.98px) {
+        .pay-head { padding: 12px 14px; }
+        .pay-body { padding: 14px; }
+        .pay-step { min-width: calc(50% - 4px); padding: 8px 12px; }
+        .method-tabs { gap: 8px; }
+        .method-tabs span { padding: 10px 6px; }
+        .dest-number { font-size: 20px; }
+        .pay-total { font-size: 20px; }
+    }
 </style>
 @endpush
 
@@ -48,8 +58,8 @@
 @endphp
 
 <div class="pay-wrap">
-    <div class="mb-4">
-        <h3 class="mb-1">Konfirmasi Pembayaran</h3>
+    <div class="mb-3 mb-lg-4">
+        <h3 class="fs-3 fw-bold mb-1">Konfirmasi Pembayaran</h3>
         <div class="pay-note">Transfer sesuai total, lalu unggah bukti pembayaranmu di sini.</div>
     </div>
 
@@ -62,6 +72,8 @@
     @endif
         @if (!$order)
         @auth
+        <div class="row g-3 g-lg-4">
+        <div class="col-lg-6">
         <div class="pay-card">
             <div class="pay-head"><i class="bi bi-hourglass-split"></i> Menunggu Pembayaran
                 <span class="badge bg-secondary ms-auto">{{ $pendingOrders->count() }}</span>
@@ -84,7 +96,9 @@
                 @endforelse
             </div>
         </div>
+        </div>
 
+        <div class="col-lg-6">
         <div class="pay-card">
             <div class="pay-head"><i class="bi bi-clock-history"></i> Riwayat Pembayaran
                 <span class="badge bg-secondary ms-auto">{{ $historyOrders->count() }}</span>
@@ -105,10 +119,12 @@
                 @endforelse
             </div>
         </div>
+        </div>
+        </div>
         @endauth
 
         @guest
-        <div class="pay-card">
+        <div class="pay-card mx-auto" style="max-width: 640px;">
             <div class="pay-head"><i class="bi bi-search"></i> Cari Pesanan</div>
             <div class="pay-body">
                 <div class="pay-note mb-3">Masuk ke akunmu untuk melihat pesanan yang belum dibayar, atau masukkan nomor invoice.</div>
@@ -128,7 +144,7 @@
         <div class="pay-step"><b>3.</b> Unggah bukti</div>
         <div class="pay-step"><b>4.</b> Admin verifikasi</div>
     </div>
-    <div class="row g-4">
+    <div class="row g-3 g-lg-4">
         {{-- KIRI: ringkasan + cara bayar --}}
         <div class="col-lg-5">
             <div class="pay-card">

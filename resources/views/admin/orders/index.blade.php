@@ -11,6 +11,11 @@
         'completed'  => 'badge-success',
         'cancelled'  => 'badge-danger',
     ];
+    $payBadge = [
+        'paid'                 => ['Lunas', 'badge-success'],
+        'waiting_verification' => ['Menunggu Verifikasi', 'badge-warning'],
+        'rejected'             => ['Ditolak', 'badge-danger'],
+    ];
 @endphp
 
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
@@ -65,6 +70,7 @@
                         <th>No. HP</th>
                         <th class="text-right">Total</th>
                         <th>Status</th>
+                        <th>Pembayaran</th>
                         <th>Tanggal</th>
                         <th class="text-center">Aksi</th>
                     </tr>
@@ -81,6 +87,12 @@
                                 {{ $order->status_label }}
                             </span>
                         </td>
+                        <td class="text-nowrap">
+                            @php
+                                [$payLabel, $payClass] = $payBadge[$order->payment->status ?? ''] ?? ['Belum Bayar', 'badge-light border text-muted'];
+                            @endphp
+                            <span class="badge {{ $payClass }}">{{ $payLabel }}</span>
+                        </td>
                         <td class="text-nowrap">{{ $order->created_at->format('d M Y') }}</td>
                         <td class="text-center text-nowrap">
                             <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-sm btn-primary">Detail</a>
@@ -90,7 +102,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-4">Belum ada pesanan.</td>
+                        <td colspan="8" class="text-center text-muted py-4">Belum ada pesanan.</td>
                     </tr>
                     @endforelse
                 </tbody>

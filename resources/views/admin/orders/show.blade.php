@@ -11,6 +11,13 @@
         'completed'  => 'badge-success',
         'cancelled'  => 'badge-danger',
     ];
+    $payBadge = [
+        'paid'                 => ['Lunas / Terverifikasi', 'badge-success'],
+        'waiting_verification' => ['Menunggu Verifikasi', 'badge-warning'],
+        'rejected'             => ['Tidak Valid', 'badge-danger'],
+    ];
+    $isPaid = $order->payment && $order->payment->status === 'paid';
+    [$payLabel, $payClass] = $payBadge[$order->payment->status ?? ''] ?? ['Belum Bayar', 'badge-secondary'];
 @endphp
 
 <div class="d-sm-flex justify-content-between align-items-center mb-4">
@@ -118,8 +125,9 @@
     {{-- Kanan: aksi admin --}}
     <div class="col-lg-4">
         <div class="card shadow mb-4">
-            <div class="card-header py-3">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
                 <h6 class="m-0 font-weight-bold text-primary">Ubah Status</h6>
+                <span class="badge {{ $payClass }}">{{ $payLabel }}</span>
             </div>
             <div class="card-body">
                 @if ($order->status === 'cancelled')
@@ -131,13 +139,27 @@
                         @csrf
                         <select name="status" class="custom-select mb-3">
                             @foreach (\App\Models\Order::STATUS_LABELS as $value => $label)
-                                <option value="{{ $value }}" @selected($order->status === $value)>{{ $label }}</option>
+                                <option value="{{ $value }}"
+                                    @selected($order->status === $value)
+                                    @disabled($value === 'completed' && ! $isPaid)>
+                                    {{ $label }}{{ $value === 'completed' && ! $isPaid ? ' (Butuh Verifikasi Bayar)' : '' }}
+                                </option>
                             @endforeach
                         </select>
                         <button type="submit" class="btn btn-primary btn-block">
                             <i class="fas fa-check fa-sm mr-1"></i> Simpan Status
                         </button>
                     </form>
+                    @if (! $isPaid)
+                        <div class="alert alert-warning small mt-3 mb-0">
+                            <i class="fas fa-exclamation-triangle mr-1"></i>
+                            Verifikasi pembayaran terlebih dahulu sebelum menyelesaikan pesanan.
+                            <a href="{{ route('admin.payments.index', ['search' => $order->invoice_number]) }}"
+                               class="d-block font-weight-bold mt-1">
+                                Buka Verifikasi Pembayaran &rarr;
+                            </a>
+                        </div>
+                    @endif
                     <div class="small text-muted mt-2">
                         Memilih <strong>Dibatalkan</strong> akan mengembalikan stok produk.
                     </div>

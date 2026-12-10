@@ -323,58 +323,58 @@ ul.orca-reviews-scroll {
 }
 
 .orca-profile-menu.dropdown-menu {
-  min-width: 256px;
+  min-width: 248px;
   padding: 0.5rem;
   border-radius: 16px;
   border: 1px solid #E5E7EB;
   background-color: #FFFFFF;
-  box-shadow: 0 18px 40px -10px rgba(11, 59, 36, 0.22), 0 4px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 18px 40px -10px rgba(11, 59, 36, 0.18), 0 4px 12px rgba(0, 0, 0, 0.05);
   margin-top: 0.55rem !important;
 }
 
-.orca-profile-menu .dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.65rem 0.75rem;
-  border-radius: 12px;
-  color: #1F2937;
-  font-weight: 600;
-  font-size: 0.875rem;
-  transition: background-color 150ms ease, color 150ms ease;
-  white-space: normal;
-}
-
-.orca-profile-menu .dropdown-item:hover,
-.orca-profile-menu .dropdown-item:focus {
-  background-color: #E8F5EE;
-  color: #0F5132;
-}
-
-.orca-profile-menu .dropdown-item.active,
-.orca-profile-menu .dropdown-item:active {
-  background-color: #CFEFE0;
-  color: #0B3B24;
-}
-
-.orca-profile-menu .orca-item-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+.orca-profile-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
   background-color: #E8F5EE;
   color: #0F5132;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  font-weight: 800;
   font-size: 1.05rem;
-  flex-shrink: 0;
+}
+
+.orca-profile-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  color: #374151;
+  font-weight: 500;
+  font-size: 0.875rem;
   transition: background-color 150ms ease, color 150ms ease;
 }
 
-.orca-profile-menu .dropdown-item:hover .orca-item-icon,
-.orca-profile-menu .dropdown-item.active .orca-item-icon {
-  background-color: #0F5132;
-  color: #FFFFFF;
+.orca-profile-menu .dropdown-item i {
+  font-size: 1rem;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.orca-profile-menu .dropdown-item:hover,
+.orca-profile-menu .dropdown-item:focus,
+.orca-profile-menu .dropdown-item.active {
+  background-color: #E8F5EE;
+  color: #0F5132;
+}
+
+.orca-profile-menu .dropdown-item.orca-logout:hover,
+.orca-profile-menu .dropdown-item.orca-logout:focus {
+  background-color: #FFEDEA;
+  color: #BA1A1A;
 }
 
 .orca-bs-scope .form-control,

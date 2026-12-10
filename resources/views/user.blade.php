@@ -28,12 +28,6 @@
         if (str_contains($raw, 'sambal terasi')) return 'orca-product-img--sambal-terasi';
         return '';
     };
-    $spotPositions = [
-        'top: 28%; left: 18%;',
-        'top: 52%; left: 8%; animation-delay: 0.8s;',
-        'top: 44%; right: 6%; animation-delay: 1.5s;',
-    ];
-    $heroSpots = $products->unique('name')->take(3)->values();
   @endphp
 
   <main class="flex-1 -mt-20">
@@ -45,18 +39,7 @@
       <div class="absolute inset-0 w-full h-full z-[1] pointer-events-none hero-seamless-fade"></div>
 
       <div class="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-6 ml-0 text-left flex flex-col gap-5">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex items-center gap-2 w-fit bg-white/10 backdrop-blur-md border border-white/20 px-3.5 py-1.5 rounded-full">
-              <span class="w-2 h-2 rounded-full bg-[#9AE66E]" aria-hidden="true"></span>
-              <span class="font-label text-[11px] font-bold tracking-wider uppercase text-white">FRESH FROM THE FREEZER &bull; BATAM</span>
-            </div>
-            <a href="{{ route('promo.index') }}"
-              class="md:hidden inline-flex items-center gap-1.5 bg-[#E65540] text-white px-3 py-1 rounded-full text-[11px] font-label font-bold shadow">
-              <span>PROMO MINGGU INI &bull; Hemat s/d 35%</span>
-            </a>
-          </div>
-
+        <div class="lg:col-span-6 ml-0 text-left flex flex-col gap-5 pt-4 lg:pt-8">
           <h1 class="font-display hero-d2c-display text-white text-balance">
             Lauk Frozen Food Rumahan,
             <span class="text-[#9AE66E] underline decoration-[#9AE66E]/75 decoration-4 underline-offset-8">Praktis</span>
@@ -95,38 +78,8 @@
           </div>
         </div>
 
-        <div class="hidden md:block lg:col-span-6 relative min-h-[340px] lg:min-h-[440px]">
-          <a href="{{ route('promo.index') }}"
-            style="top: 20px; right: 24px;"
-            class="absolute bg-[#E65540] hover:bg-[#d44834] text-white px-4 py-2 rounded-xl shadow-xl border border-white/25 text-center transition-colors">
-            <span class="block font-label text-[10px] font-bold tracking-wider uppercase opacity-95">PROMO MINGGU INI</span>
-            <span class="font-headline text-sm font-bold">Hemat s/d 35%</span>
-          </a>
-
-          @foreach ($heroSpots as $idx => $spot)
-            <a href="{{ route('products.show', $spot->id) }}"
-              style="{{ $spotPositions[$idx] ?? 'top: 30%; left: 15%;' }}"
-              class="inline-flex items-center gap-2 absolute hero-hotspot text-white hover:border-[#9AE66E] px-3.5 py-1.5 text-xs font-label shadow-lg transition-colors">
-              <span class="w-2 h-2 rounded-full bg-[#9AE66E] shrink-0" aria-hidden="true"></span>
-              <span>{{ $spot->name }}, {{ $rupiah($spot->price) }}</span>
-            </a>
-          @endforeach
-
-          <div style="bottom: 20px; right: 24px; width: 76px; height: 76px;"
-            class="flex absolute rounded-full bg-[#B8F26B] text-[#0B3B24] shadow-xl items-center justify-center select-none pointer-events-none" aria-hidden="true">
-            <svg viewBox="0 0 100 100" class="w-full h-full p-0.5 animate-spin-stamp">
-              <defs>
-                <path id="orcaStampPath" d="M 50,50 m -36,0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
-              </defs>
-              <text fill="currentColor" font-size="8.4" font-weight="800" letter-spacing="1.3">
-                <textPath href="#orcaStampPath">ORCA 100% HALAL &bull; SIAP MASAK 5 MENIT &bull;</textPath>
-              </text>
-            </svg>
-            <img src="{{ asset('asset/img/LOGO ORCA DAILY.jpg') }}" alt="Logo Orca Daily"
-              style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;"
-              class="absolute shadow-sm">
-          </div>
-        </div>
+        {{-- Ruang kanan dibiarkan kosong supaya foto hidangan terlihat utuh --}}
+        <div class="hidden md:block lg:col-span-6 min-h-[340px] lg:min-h-[440px]" aria-hidden="true"></div>
       </div>
 
       <div class="relative z-10">
