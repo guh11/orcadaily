@@ -212,7 +212,7 @@
                         </div>
                         <div class="col-md-6">
                             <label for="customer_phone" class="form-label">No. HP / WhatsApp</label>
-                            <input type="tel" id="customer_phone" name="customer_phone" autocomplete="tel" inputmode="tel" value="{{ old('customer_phone') }}"
+                            <input type="tel" id="customer_phone" name="customer_phone" autocomplete="tel" inputmode="tel" value="{{ old('customer_phone', auth()->user()->phone_number ?? '') }}"
                                    class="form-control @error('customer_phone') is-invalid @enderror"
                                    placeholder="08xxxxxxxxxx">
                             @error('customer_phone') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -222,7 +222,7 @@
                             <label for="shipping_address" class="form-label">Alamat Pengiriman</label>
                             <textarea id="shipping_address" name="shipping_address" rows="3" autocomplete="street-address"
                                       class="form-control @error('shipping_address') is-invalid @enderror"
-                                      placeholder="Jalan, nomor rumah, kelurahan, Batam">{{ old('shipping_address') }}</textarea>
+                                      placeholder="Jalan, nomor rumah, kelurahan, Batam">{{ old('shipping_address', auth()->user()->address ?? '') }}</textarea>
                             @error('shipping_address') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <div class="col-12">
