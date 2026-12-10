@@ -60,14 +60,74 @@
             @foreach ($errors->all() as $err) <li>{{ $err }}</li> @endforeach
         </ul></div>
     @endif
+        @if (!$order)
+        @auth
+        <div class="pay-card">
+            <div class="pay-head"><i class="bi bi-hourglass-split"></i> Menunggu Pembayaran
+                <span class="badge bg-secondary ms-auto">{{ $pendingOrders->count() }}</span>
+            </div>
+            <div class="pay-body">
+                @forelse ($pendingOrders as $o)
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-2 border-bottom">
+                        <div>
+                            <div class="fw-bold">{{ $o->invoice_number }}</div>
+                            <div class="pay-note">
+                                {{ $o->items->count() }} item · Rp {{ number_format($o->grand_total, 0, ',', '.') }}
+                                · Batas bayar {{ $o->created_at->copy()->addHours(24)->format('d M H:i') }}
+                            </div>
+                        </div>
+                        <a href="{{ route('payment.confirm', ['invoice' => $o->invoice_number]) }}"
+                           class="btn btn-primary btn-sm rounded-pill px-3">Bayar</a>
+                    </div>
+                @empty
+                    <div class="pay-note">Tidak ada pesanan yang menunggu pembayaran.</div>
+                @endforelse
+            </div>
+        </div>
 
+        <div class="pay-card">
+            <div class="pay-head"><i class="bi bi-clock-history"></i> Riwayat Pembayaran
+                <span class="badge bg-secondary ms-auto">{{ $historyOrders->count() }}</span>
+            </div>
+            <div class="pay-body">
+                @forelse ($historyOrders as $o)
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-2 border-bottom">
+                        <div>
+                            <div class="fw-bold">{{ $o->invoice_number }}</div>
+                            <div class="pay-note">
+                                {{ $o->created_at->format('d M Y H:i') }} · Rp {{ number_format($o->grand_total, 0, ',', '.') }}
+                            </div>
+                        </div>
+                        <span class="pay-status st-{{ $o->payment->status }}">{{ $statusLabel[$o->payment->status] ?? $o->payment->status }}</span>
+                    </div>
+                @empty
+                    <div class="pay-note">Belum ada riwayat pembayaran.</div>
+                @endforelse
+            </div>
+        </div>
+        @endauth
+
+        @guest
+        <div class="pay-card">
+            <div class="pay-head"><i class="bi bi-search"></i> Cari Pesanan</div>
+            <div class="pay-body">
+                <div class="pay-note mb-3">Masuk ke akunmu untuk melihat pesanan yang belum dibayar, atau masukkan nomor invoice.</div>
+                <form action="{{ route('payment.confirm') }}" method="GET" class="d-flex gap-2">
+                    <input type="text" name="invoice" class="pay-input" placeholder="INV-20261201-0001" required>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Cari</button>
+                </form>
+            </div>
+        </div>
+        @endguest
+    @endif
+
+    @if ($order)
     <div class="pay-steps">
         <div class="pay-step"><b>1.</b> Pesanan dibuat</div>
         <div class="pay-step"><b>2.</b> Transfer / scan QRIS</div>
         <div class="pay-step"><b>3.</b> Unggah bukti</div>
         <div class="pay-step"><b>4.</b> Admin verifikasi</div>
     </div>
-
     <div class="row g-4">
         {{-- KIRI: ringkasan + cara bayar --}}
         <div class="col-lg-5">
@@ -175,6 +235,7 @@
             </div>
         </div>
     </div>
+    @endif
 </div>
 
 <script>
@@ -184,7 +245,7 @@
         const mandiri = document.getElementById('dest-mandiri');
         const qris = document.getElementById('dest-qris');
         const select = document.getElementById('payment_method');
-
+            if (!select) return;
         function show(v) {
             bca.style.display = v === 'bca' ? 'block' : 'none';
             mandiri.style.display = v === 'mandiri' ? 'block' : 'none';
